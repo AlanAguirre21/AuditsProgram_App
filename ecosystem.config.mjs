@@ -18,7 +18,7 @@ const backend = path.join(import.meta.dirname, 'backend');
 
 export const apps = [
   {
-    name: 'audit-api',
+    name: 'AuditsSchedule_App',
     cwd: backend,
     script: 'src/server.js',
     exec_mode: 'fork',
