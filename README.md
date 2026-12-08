@@ -7,7 +7,7 @@ Especificación: `Programa_General_Auditorias_SPEC.md` (no versionado).
 |---|---|
 | Frontend | React 19 + Vite 8 + Tailwind 4, TanStack Query, react-hook-form + zod, recharts (`frontend/`, puerto **5190**) |
 | Backend | Node 22+ / Express 5 + Mongoose 9, zod, pino, exceljs, pdfkit (`backend/`, puerto **3045**, base `/api/v1`) |
-| Worker | Proceso aparte (`src/worker.js`): recordatorios, escalaciones, resumen semanal, cierre de año |
+| Tareas programadas | Dentro del mismo proceso del API (un solo proceso, un solo puerto): recordatorios, escalaciones, resumen semanal, cierre de año. `SCHEDULER_ENABLED=false` las apaga |
 | Base de datos | MongoDB 7+ (replica set recomendado: importaciones, reasignaciones y cambio de año usan transacciones) |
 | Notificaciones | **Solo Microsoft Teams** (flujos de Workflows), con copia por correo opcional enviada por el mismo flujo |
 
@@ -29,8 +29,7 @@ cp .env.example .env        # ajusta MONGO_URI, JWT_SECRET (≥32 caracteres), A
 npm install
 npm run create-admin        # opcional: el API ya crea/repara el administrador fijo de .env al arrancar
 npm run seed                # opcional: grupos del programa 2026 + usuarios demo (no producción)
-npm run dev                 # API  → http://localhost:3045/api/v1/health
-npm run worker:dev          # worker (otra terminal)
+npm run dev                 # API + tareas programadas → http://localhost:3045/api/v1/health
 
 # Frontend (otra terminal)
 cd frontend
@@ -46,11 +45,11 @@ Para otros administradores: `npm run create-admin -- --email x@zf.com --name "No
 
 En desarrollo, sin URLs de Teams: el código de 2FA se imprime en la consola del API y las notificaciones quedan **simuladas** (`NOTIFICATIONS_DRY_RUN=true`), visibles en *Administración → Notificaciones enviadas*.
 
-Ejecutar un trabajo manualmente (por ejemplo, para probar con una fecha fija):
+Ejecutar un trabajo manualmente (por ejemplo, para probar con una fecha fija; se ejecuta aunque ya haya corrido ese día, y los avisos ya enviados no se repiten):
 ```bash
 npm run job:daily  -- --date 2026-10-05
 npm run job:digest
-node src/worker.js --run year-close --year 2025
+npm run job:year-close -- 2025
 ```
 
 ## Los dos flujos de Teams (sin TI)
@@ -92,7 +91,7 @@ Pasos del flujo (después de la condición del token):
 2. **Si `postToChannel` = true** → *Post card in a chat or channel*: Flow bot, **Channel**, elige el equipo y canal de Calidad, Adaptive Card = `card`.
 3. **Si `sendEmail` = true** (opcional) → *Office 365 Outlook – Send an email (V2)*: To = `join(email.to, ';')`, CC = `join(email.cc, ';')`, Subject = `email.subject`, Body = `email.html` (Is HTML = Yes). El correo sale de la cuenta dueña del flujo.
 
-Prueba: *Administración → Configuración → «Enviarme un mensaje»*. Con el flujo listo, pon `NOTIFICATIONS_DRY_RUN=false` y reinicia API y worker.
+Prueba: *Administración → Configuración → «Enviarme un mensaje»*. Con el flujo listo, pon `NOTIFICATIONS_DRY_RUN=false` y reinicia el API.
 
 ### Copia por correo (opcional)
 Llega solo si se cumplen las tres: **Configuración → «Permitir copia por correo»**, la **regla** incluye «copia por correo», y el **usuario** lo activa en *Mi perfil*. Las escalaciones por correo incluyen en copia al responsable, su jefe y, en N3, a los supervisores.
@@ -102,9 +101,10 @@ Llega solo si se cumplen las tres: **Configuración → «Permitir copia por cor
 ```bash
 cd frontend && npm ci && npm run build      # genera frontend/dist; audit-api lo sirve junto con /api en el mismo puerto (3045)
 cd ../backend && npm ci --omit=dev && cd ..
-pm2 start ecosystem.config.mjs && pm2 save && pm2 startup     # desde la raíz: audit-api + audit-worker (una sola instancia); la app queda en http://<servidor>:3045
+pm2 start ecosystem.config.mjs && pm2 save && pm2 startup     # desde la raíz: un solo proceso (audit-api: app web + API + tareas programadas), una sola instancia; la app queda en http://<servidor>:3045
 ```
-En producción el API no arranca sin `TEAMS_2FA_WEBHOOK_URL`. `GET /api/v1/health` informa `worker: degraded` si el envío diario no corre en 26 h.
+Si venías de la versión con dos procesos, ejecuta una vez `pm2 delete audit-worker` y luego `pm2 save`.
+En producción el API no arranca sin `TEAMS_2FA_WEBHOOK_URL`. `GET /api/v1/health` informa `worker: degraded` (estado de las tareas programadas) si el envío diario no corre en 26 h.
 
 ### MongoDB como replica set (recomendado)
 ```

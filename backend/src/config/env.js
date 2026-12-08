@@ -45,6 +45,12 @@ const schema = z.object({
 
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   NOTIFICATIONS_DRY_RUN: bool,
+  // The scheduler (daily notifications, weekly digest, year close) runs inside the API process.
+  // Empty/unset = on. Set to false on a dev machine or on any extra copy of the API.
+  SCHEDULER_ENABLED: z
+    .enum(['true', 'false', '1', '0', ''])
+    .optional()
+    .transform((v) => v === undefined || v === '' || v === 'true' || v === '1'),
 });
 
 const parsed = schema.safeParse(process.env);

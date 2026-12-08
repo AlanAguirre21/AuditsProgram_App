@@ -9,8 +9,9 @@ const OWNER = `${os.hostname()}:${process.pid}`;
  * Runs `fn` under a MongoDB lock and records the run in jobRuns.
  * Returns the JobRun document, or null if another instance holds the lock.
  * `fn` returns { processed, sent, failed, details, skipped }.
+ * `force` runs it even if it already completed for this key (manual re-run from the CLI).
  */
-export async function runJob(job, runKey, fn) {
+export async function runJob(job, runKey, fn, { force = false } = {}) {
   try {
     await JobLock.create({ _id: job, owner: OWNER, expiresAt: new Date(Date.now() + LOCK_TTL_MS) });
   } catch (err) {
@@ -19,6 +20,14 @@ export async function runJob(job, runKey, fn) {
       return null;
     }
     throw err;
+  }
+
+  // Re-check under the lock: another process may have finished this run between our caller's
+  // alreadyRan() check and taking the lock (prevents duplicate notifications).
+  if (!force && (await alreadyRan(job, runKey))) {
+    await JobLock.deleteOne({ _id: job, owner: OWNER });
+    logger.info({ job, runKey }, 'job already ran for this key; skipped');
+    return null;
   }
 
   const run = await JobRun.create({ job, runKey, startedAt: new Date(), status: 'RUNNING' });
