@@ -31,6 +31,7 @@ const ChangeLogPage = lazy(() => import('../pages/admin/ChangeLogPage.jsx'));
 const NotificationRulesPage = lazy(() => import('../pages/admin/NotificationRulesPage.jsx'));
 const NotificationLogPage = lazy(() => import('../pages/admin/NotificationLogPage.jsx'));
 const SettingsPage = lazy(() => import('../pages/admin/SettingsPage.jsx'));
+const OttoQuestionsPage = lazy(() => import('../pages/admin/OttoQuestionsPage.jsx'));
 const ReportsPage = lazy(() => import('../pages/reports/ReportsPage.jsx'));
 const ForbiddenPage = lazy(() => import('../pages/errors/ForbiddenPage.jsx'));
 const NotFoundPage = lazy(() => import('../pages/errors/NotFoundPage.jsx'));
@@ -74,6 +75,7 @@ export default function AppRouter() {
               <Route path="admin/notification-rules" element={<NotificationRulesPage />} />
               <Route path="admin/notifications" element={<NotificationLogPage />} />
               <Route path="admin/settings" element={<SettingsPage />} />
+              <Route path="admin/otto-questions" element={<OttoQuestionsPage />} />
             </Route>
             <Route element={<RequireRole roles={[ADMIN, MANAGER]} />}>
               <Route path="reports" element={<ReportsPage />} />

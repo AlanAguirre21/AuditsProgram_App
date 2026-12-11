@@ -45,13 +45,14 @@ export default function GroupsPage() {
       <PageHeader
         title="Grupos responsables"
         subtitle="Equipos internos dueños de las auditorías. Sus miembros pueden registrar las auditorías del grupo."
+        tour="grupos"
         actions={<Button variant="primary" onClick={() => setCreating(true)}>+ Nuevo grupo</Button>}
       />
       <label className="mb-3 flex items-center gap-2 text-sm text-text-muted">
         <input type="checkbox" className="h-4 w-4 accent-[var(--color-accent)]" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
         Mostrar inactivos
       </label>
-      <Card bodyClassName="p-2">
+      <Card bodyClassName="p-2" tour="grupos-tabla">
         {isLoading && <FullPageSpinner />}
         {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
         {data && <Table columns={columns} rows={data} onRowClick={(g) => navigate(PATHS.adminGroup(g._id))} empty={<EmptyState title="Sin grupos" message="Créalos aquí o desde la importación del Excel." />} />}

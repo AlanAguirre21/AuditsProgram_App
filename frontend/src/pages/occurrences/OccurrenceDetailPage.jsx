@@ -55,22 +55,23 @@ export default function OccurrenceDetailPage() {
         title={`#${def.code} · ${def.name}`}
         subtitle={`${def.standard} · ${def.requiredBy.join(', ')}`}
         actions={<OccurrenceActions permissions={p} onAction={setModal} busy={validate.isPending || approveRs.isPending} />}
+        tour="auditoria"
       />
       <div className="grid gap-5 xl:grid-cols-3">
         <div className="space-y-5 xl:col-span-2">
-          <Card title="Detalle">
+          <Card title="Detalle" tour="auditoria-detalle">
             <OccurrenceSummary occ={occ} />
           </Card>
-          <Card title={`Evidencia (${occ.evidence.length})`}>
+          <Card title={`Evidencia (${occ.evidence.length})`} tour="auditoria-evidencia">
             <EvidenceList occurrenceId={id} evidence={occ.evidence} canUpload={p.canUploadEvidence} canDelete={occ.status === 'PROGRAMADA'} currentUserId={user._id} isAdmin={p.isAdmin} />
           </Card>
         </div>
         <div className="space-y-5">
-          <Card title="Historial" className="h-fit">
+          <Card title="Historial" className="h-fit" tour="auditoria-historial">
             {history.isLoading ? <FullPageSpinner /> : <HistoryTimeline entries={history.data} />}
           </Card>
           {(p.isOwner || p.isAdmin) && (
-            <Card title="Notificaciones de Teams" className="h-fit">
+            <Card title="Notificaciones de Teams" className="h-fit" tour="auditoria-teams">
               <NotificationHistory occurrenceId={id} />
             </Card>
           )}

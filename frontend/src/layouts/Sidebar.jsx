@@ -27,6 +27,7 @@ const ADMIN_ITEMS = [
   { to: PATHS.adminNotifications, label: es.nav.notifications, icon: 'send' },
   { to: PATHS.adminChangelog, label: es.nav.changelog, icon: 'history' },
   { to: PATHS.adminSettings, label: es.nav.settings, icon: 'settings' },
+  { to: PATHS.adminOttoQuestions, label: es.nav.ottoQuestions, icon: 'help' },
 ];
 
 function Item({ to, label, icon, end, onNavigate }) {
@@ -51,7 +52,7 @@ export default function Sidebar({ onNavigate }) {
   const { hasRole } = useAuth();
   const main = MAIN.filter((i) => hasRole(...i.roles));
   return (
-    <nav aria-label="Menú principal" className="flex h-full flex-col gap-1 p-3">
+    <nav aria-label="Menú principal" className="flex h-full flex-col gap-1 p-3" data-tour="menu">
       <div className="mb-4 flex justify-center px-2 pt-2">
         <img src={SfLogo} alt="SmartFactory" className="h-16 w-auto max-w-full" />
       </div>
@@ -59,12 +60,12 @@ export default function Sidebar({ onNavigate }) {
         <Item key={i.to} {...i} onNavigate={onNavigate} />
       ))}
       {hasRole(ADMIN) && (
-        <>
+        <div className="flex flex-col gap-1" data-tour="menu-admin">
           <p className="mt-4 mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-text-faint">{es.nav.admin}</p>
           {ADMIN_ITEMS.map((i) => (
             <Item key={i.to} {...i} onNavigate={onNavigate} />
           ))}
-        </>
+        </div>
       )}
     </nav>
   );

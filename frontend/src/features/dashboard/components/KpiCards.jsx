@@ -27,7 +27,7 @@ export default function KpiCards({ admin }) {
   const label = admin.headline === 'total' ? 'cumplimiento total' : 'cumplimiento a tiempo';
   const overdueTotal = Object.values(admin.overdueByLevel).reduce((a, b) => a + b, 0);
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-tour="inicio-kpis">
       <Tile
         label={`Acumulado ${admin.year} · ${label}`}
         value={formatPct(admin.ytd[key])}

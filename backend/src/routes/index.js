@@ -11,6 +11,7 @@ import evidenceRoutes from '../modules/evidence/evidence.routes.js';
 import groupsRoutes from '../modules/groups/groups.routes.js';
 import importsRoutes from '../modules/imports/imports.routes.js';
 import occurrencesRoutes, { validationsRouter } from '../modules/occurrences/occurrences.routes.js';
+import ottoRoutes from '../modules/otto/otto.routes.js';
 import programRoutes from '../modules/program/program.routes.js';
 import reportsRoutes from '../modules/reports/reports.routes.js';
 import settingsRoutes from '../modules/settings/settings.routes.js';
@@ -41,5 +42,6 @@ router.use('/imports', importsRoutes);
 router.use('/changelog', changelogRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/notifications', notificationsRoutes);
+router.use('/otto', ottoRoutes);
 
 export default router;

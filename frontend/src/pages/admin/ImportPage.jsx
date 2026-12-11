@@ -65,7 +65,7 @@ export default function ImportPage() {
       )}
 
       {!importId && (
-        <Card title="1. Archivo">
+        <Card title="1. Archivo" tour="importar-archivo">
           <div className="space-y-4">
             <div>
               <label htmlFor="imp-year" className="mb-1 block text-xs font-medium text-text-muted">Año del programa</label>
@@ -143,7 +143,7 @@ export default function ImportPage() {
       )}
 
       {!importId && (
-        <Card title="Cambio de año" className="mt-5">
+        <Card title="Cambio de año" className="mt-5" tour="importar-cambio-anio">
           <p className="mb-4 text-sm text-text-muted">Copia las auditorías activas de un año al siguiente con fechas en los mismos meses. Úsalo cuando el programa del nuevo año no venga en Excel.</p>
           <RolloverForm />
         </Card>

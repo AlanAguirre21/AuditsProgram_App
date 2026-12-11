@@ -30,10 +30,11 @@ export default function ProgramPage() {
 
   return (
     <>
-      <PageHeader title={`Programa General de Auditorías ${year}`} subtitle={`Enero – Diciembre ${year}`} actions={hasRole('ADMIN', 'MANAGER') && <ExportButtons year={year} />} />
+      <PageHeader title={`Programa General de Auditorías ${year}`} subtitle={`Enero – Diciembre ${year}`} actions={hasRole('ADMIN', 'MANAGER') && <ExportButtons year={year} />} tour="programa" />
       <Card
         className="mb-4"
         bodyClassName="flex flex-wrap items-end gap-3 p-4"
+        tour="programa-filtros"
       >
         <div>
           <label htmlFor="pg-year" className="mb-1 block text-xs font-medium text-text-muted">Año</label>
@@ -53,7 +54,7 @@ export default function ProgramPage() {
         </div>
       </Card>
 
-      <Card bodyClassName="p-0" title="Matriz anual" actions={<ProgramLegend />}>
+      <Card bodyClassName="p-0" title="Matriz anual" actions={<ProgramLegend />} tour="programa-matriz">
         {program.isLoading && <FullPageSpinner />}
         {program.isError && <Alert tone="danger" className="m-4">{errorMessage(program.error)}</Alert>}
         {program.data && program.data.rows.length === 0 && (

@@ -39,7 +39,7 @@ export default function ProfilePage() {
     <>
       <PageHeader title="Mi perfil" subtitle={user.email} />
       <div className="grid gap-5 xl:grid-cols-2">
-        <Card title="Datos personales">
+        <Card title="Datos personales" tour="perfil-datos">
           <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); saveInfo.mutate(info); }}>
             {saveInfo.isSuccess && <Alert tone="success">Datos actualizados.</Alert>}
             {saveInfo.error && <Alert tone="danger">{errorMessage(saveInfo.error)}</Alert>}
@@ -61,7 +61,7 @@ export default function ProfilePage() {
             <div className="flex justify-end"><Button type="submit" variant="primary" loading={saveInfo.isPending}>Guardar</Button></div>
           </form>
         </Card>
-        <Card title="Cambiar contraseña">
+        <Card title="Cambiar contraseña" tour="perfil-contrasena">
           <form className="space-y-4" onSubmit={pw.handleSubmit((v) => changePw.mutate(v))} noValidate>
             {changePw.isSuccess && <Alert tone="success">Contraseña actualizada. Las demás sesiones se cerraron.</Alert>}
             {changePw.error && <Alert tone="danger">{errorMessage(changePw.error)}</Alert>}
@@ -71,7 +71,7 @@ export default function ProfilePage() {
             <div className="flex justify-end"><Button type="submit" variant="primary" loading={changePw.isPending}>Cambiar contraseña</Button></div>
           </form>
         </Card>
-        <Card title="Notificaciones" className="xl:col-span-2">
+        <Card title="Notificaciones" className="xl:col-span-2" tour="perfil-notificaciones">
           <div className="space-y-3 text-sm">
             <p>
               Recibes recordatorios, avisos de vencimiento y escalaciones como mensajes de <strong>Microsoft Teams</strong> (chat con «Workflows»). Este canal está siempre activo.

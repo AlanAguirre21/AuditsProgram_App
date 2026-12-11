@@ -67,3 +67,8 @@ body {
     inset  4px  4px 10px rgba(163,177,198,0.30),
     inset -4px -4px 10px rgba(255,255,255,0.75);
 }
+
+/* OTTO (robot asistente): se oculta con modales abiertos y con el menú móvil, para no tapar su contenido. */
+body:has([role="dialog"][aria-modal="true"], [data-mobile-menu]) [data-faqbot] {
+  display: none;
+}

@@ -36,7 +36,7 @@ export default function CalendarPage() {
   return (
     <>
       <PageHeader title="Días no laborables" subtitle="Afectan la fecha límite por defecto (último día hábil del mes) y, en la fase 2, el envío de recordatorios." />
-      <Card className="mb-4">
+      <Card className="mb-4" tour="dias-agregar">
         <form
           className="flex flex-wrap items-end gap-3"
           onSubmit={(e) => {
@@ -50,7 +50,7 @@ export default function CalendarPage() {
         </form>
         {(create.error || remove.error) && <Alert tone="danger" className="mt-3">{errorMessage(create.error || remove.error)}</Alert>}
       </Card>
-      <Card title="Calendario" actions={<YearSelector value={year} onChange={setYear} />} bodyClassName="p-2">
+      <Card title="Calendario" actions={<YearSelector value={year} onChange={setYear} />} bodyClassName="p-2" tour="dias-calendario">
         {isLoading && <FullPageSpinner />}
         {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
         {data && <Table columns={columns} rows={data} empty={<EmptyState title={`Sin días no laborables en ${year}`} />} />}

@@ -50,10 +50,10 @@ export default function ValidationQueuePage() {
     <>
       <PageHeader title="Validaciones" subtitle="Abre cada auditoría para revisar la evidencia y validar o rechazar" />
       <div className="space-y-5">
-        <Card title={`Registros por validar (${data.completions.length})`} bodyClassName="p-2">
+        <Card title={`Registros por validar (${data.completions.length})`} bodyClassName="p-2" tour="validaciones-registros">
           <OccurrenceTable items={data.completions} extra={completionCols} emptyTitle="No hay registros por validar" />
         </Card>
-        <Card title={`Solicitudes de reprogramación (${data.reschedules.length})`} bodyClassName="p-2">
+        <Card title={`Solicitudes de reprogramación (${data.reschedules.length})`} bodyClassName="p-2" tour="validaciones-reprogramaciones">
           <OccurrenceTable items={data.reschedules} extra={rescheduleCols} emptyTitle="No hay solicitudes pendientes" />
         </Card>
       </div>

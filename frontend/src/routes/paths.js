@@ -22,6 +22,7 @@ export const PATHS = {
   adminNotificationRules: '/admin/notification-rules',
   adminNotifications: '/admin/notifications',
   adminSettings: '/admin/settings',
+  adminOttoQuestions: '/admin/otto-questions',
   reports: '/reports',
   forbidden: '/403',
 };

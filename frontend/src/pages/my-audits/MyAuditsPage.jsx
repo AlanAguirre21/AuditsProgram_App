@@ -27,11 +27,11 @@ export default function MyAuditsPage() {
 
   return (
     <>
-      <PageHeader title="Mis auditorías" subtitle="Auditorías donde eres responsable o miembro del grupo responsable" />
-      <div className="mb-4">
+      <PageHeader title="Mis auditorías" subtitle="Auditorías donde eres responsable o miembro del grupo responsable" tour="mis" />
+      <div className="mb-4" data-tour="mis-pestanas">
         <Tabs tabs={TABS.map((t) => ({ ...t, count: data.filter(t.filter).length }))} value={tab.value} onChange={(v) => setParams({ tab: v })} />
       </div>
-      <Card bodyClassName="p-2">
+      <Card bodyClassName="p-2" tour="mis-tabla">
         {isLoading && <FullPageSpinner />}
         {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
         {!isLoading && !error && <OccurrenceTable items={sorted} emptyTitle={`Sin auditorías ${tab.label.toLowerCase()}`} />}

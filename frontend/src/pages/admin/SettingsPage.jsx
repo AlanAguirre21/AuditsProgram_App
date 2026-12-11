@@ -70,7 +70,7 @@ export default function SettingsPage() {
         {save.isSuccess && <Alert tone="success">Configuración guardada.</Alert>}
         {save.error && <Alert tone="danger">{errorMessage(save.error)}</Alert>}
         <div className="grid gap-5 xl:grid-cols-2">
-          <Card title="Notificaciones por Teams">
+          <Card title="Notificaciones por Teams" tour="config-teams">
             <div className="space-y-4">
               <Check checked={form.qualityChannelEnabled} onChange={(v) => set({ qualityChannelEnabled: v })}>
                 Publicar escalaciones N2/N3 y el resumen semanal en el canal de Calidad
@@ -101,7 +101,7 @@ export default function SettingsPage() {
             </div>
           </Card>
 
-          <Card title="Horarios (hora de Ciudad de México)">
+          <Card title="Horarios (hora de Ciudad de México)" tour="config-horarios">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Envío diario de recordatorios y escalaciones">
                 {(p) => <Input {...p} type="time" value={form.dailyJobTime} onChange={(e) => set({ dailyJobTime: e.target.value })} />}
@@ -117,7 +117,7 @@ export default function SettingsPage() {
             <p className="mt-3 text-xs text-text-muted">No se envía nada en fines de semana ni en días no laborables.</p>
           </Card>
 
-          <Card title="Indicadores de cumplimiento" className="xl:col-span-2">
+          <Card title="Indicadores de cumplimiento" className="xl:col-span-2" tour="config-indicadores">
             <div className="space-y-3">
               <Check checked={form.lateCompletionCountsAsCompliant} onChange={(v) => set({ lateCompletionCountsAsCompliant: v })}>
                 Mostrar como indicador principal el cumplimiento <strong>total</strong> (incluye «realizada fuera de tiempo»). Si está desactivado se muestra el cumplimiento <strong>a tiempo</strong>.

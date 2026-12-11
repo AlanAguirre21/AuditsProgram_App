@@ -60,12 +60,12 @@ export default function UsersPage() {
   return (
     <>
       <PageHeader title="Usuarios" subtitle="Los usuarios se registran solos con su correo corporativo y entran como Consulta. Aquí asignas roles." />
-      <Card className="mb-4" bodyClassName="flex flex-wrap items-end gap-3 p-4">
+      <Card className="mb-4" bodyClassName="flex flex-wrap items-end gap-3 p-4" tour="usuarios-filtros">
         <div className="w-64"><Input type="search" aria-label="Buscar usuario" placeholder="Nombre, correo o departamento" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></div>
         <div className="w-44"><Select aria-label="Rol" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }} placeholder="Todos los roles" options={ROLES.map((r) => ({ value: r, label: es.roles[r] }))} /></div>
         <div className="w-36"><Select aria-label="Estado" value={active} onChange={(e) => { setActive(e.target.value); setPage(1); }} placeholder="Todos" options={[{ value: 'true', label: 'Activos' }, { value: 'false', label: 'Inactivos' }]} /></div>
       </Card>
-      <Card bodyClassName="p-2">
+      <Card bodyClassName="p-2" tour="usuarios-tabla">
         {isLoading && <FullPageSpinner />}
         {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
         {data && <Table columns={columns} rows={data.items} empty={<EmptyState title="Sin usuarios" />} />}

@@ -93,14 +93,14 @@ export default function NotificationLogPage() {
   return (
     <>
       <PageHeader title="Bitácora de notificaciones" subtitle="Todo lo enviado por Teams (y las copias por correo). Los fallos se reintentan solos hasta 3 veces." />
-      <Card className="mb-4" bodyClassName="flex flex-wrap items-end gap-3 p-4">
+      <Card className="mb-4" bodyClassName="flex flex-wrap items-end gap-3 p-4" tour="notificaciones-filtros">
         <div className="w-40"><Select aria-label="Estado" value={filters.status} onChange={set('status')} placeholder="Todos los estados" options={Object.entries(STATUS).map(([value, [, label]]) => ({ value, label }))} /></div>
         <div className="w-56"><Select aria-label="Tipo" value={filters.type} onChange={set('type')} placeholder="Todos los tipos" options={Object.entries(NOTIFICATION_TYPE_ES).map(([value, label]) => ({ value, label }))} /></div>
         <div><Input type="date" aria-label="Desde" value={filters.from} onChange={set('from')} /></div>
         <div><Input type="date" aria-label="Hasta" value={filters.to} onChange={set('to')} /></div>
       </Card>
       {retry.error && <Alert tone="danger" className="mb-4">{errorMessage(retry.error)}</Alert>}
-      <Card bodyClassName="p-2">
+      <Card bodyClassName="p-2" tour="notificaciones-tabla">
         {isLoading && <FullPageSpinner />}
         {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
         {data && <Table columns={columns} rows={data.items} empty={<EmptyState title="Sin notificaciones" message="Aparecerán cuando el worker o la aplicación envíen mensajes." />} />}

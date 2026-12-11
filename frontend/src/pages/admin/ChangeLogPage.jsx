@@ -70,13 +70,13 @@ export default function ChangeLogPage() {
   return (
     <>
       <PageHeader title="Bitácora de cambios" subtitle="Registro inalterable: usuario, fecha, antes/después y motivo de cada cambio" />
-      <Card className="mb-4" bodyClassName="flex flex-wrap items-end gap-3 p-4">
+      <Card className="mb-4" bodyClassName="flex flex-wrap items-end gap-3 p-4" tour="bitacora-filtros">
         <div className="w-48"><Select aria-label="Entidad" value={filters.entity} onChange={set('entity')} placeholder="Todas las entidades" options={Object.entries(es.entities).map(([value, label]) => ({ value, label }))} /></div>
         <div className="w-60"><Select aria-label="Acción" value={filters.action} onChange={set('action')} placeholder="Todas las acciones" options={Object.entries(es.changeActions).map(([value, label]) => ({ value, label }))} /></div>
         <div><Input type="date" aria-label="Desde" value={filters.from} onChange={set('from')} /></div>
         <div><Input type="date" aria-label="Hasta" value={filters.to} onChange={set('to')} /></div>
       </Card>
-      <Card bodyClassName="p-2">
+      <Card bodyClassName="p-2" tour="bitacora-tabla">
         {isLoading && <FullPageSpinner />}
         {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
         {data && <Table columns={columns} rows={data.items} empty={<EmptyState title="Sin movimientos" />} />}

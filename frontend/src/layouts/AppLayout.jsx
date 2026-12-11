@@ -20,7 +20,7 @@ export default function AppLayout() {
           </div>
         </aside>
         {menuOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden">
+          <div className="fixed inset-0 z-40 lg:hidden" data-mobile-menu>
             <div className="absolute inset-0 bg-slate-900/30" onClick={() => setMenuOpen(false)} aria-hidden="true" />
             <aside className="glass absolute inset-y-0 left-0 w-64 overflow-y-auto overscroll-contain bg-white/90 shadow-xl">
               <Sidebar onNavigate={() => setMenuOpen(false)} />

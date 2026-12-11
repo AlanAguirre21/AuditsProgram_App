@@ -33,7 +33,7 @@ export default function Header({ onMenu }) {
           </span>
         )}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2" data-tour="sesion">
         <Link to={PATHS.profile} className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50">
           <span className="neu-raised flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-accent to-[#5AC8FA] text-xs font-semibold text-white">{initials}</span>
           <span className="hidden text-left leading-tight md:block">

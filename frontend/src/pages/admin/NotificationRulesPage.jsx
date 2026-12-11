@@ -58,11 +58,12 @@ export default function NotificationRulesPage() {
       <PageHeader
         title="Reglas de notificación"
         subtitle="La regla general aplica a todas las auditorías; una auditoría puede usar otra regla desde su edición."
+        tour="reglas"
         actions={<Button variant="primary" onClick={() => open('new')}>+ Nueva regla</Button>}
       />
       {isLoading && <FullPageSpinner />}
       {error && <Alert tone="danger">{errorMessage(error)}</Alert>}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2" data-tour="reglas-lista">
         {data?.map((rule) => (
           <Card
             key={rule._id}

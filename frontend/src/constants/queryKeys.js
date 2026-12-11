@@ -24,6 +24,7 @@ export const qk = {
   notificationLog: (filters) => ['notification-log', filters],
   occurrenceNotifications: (id) => ['occurrence', id, 'notifications'],
   settings: ['settings'],
+  ottoQuestions: (filters) => ['otto-questions', filters],
 };
 
 /** Prefixes invalidated after any occurrence mutation. */

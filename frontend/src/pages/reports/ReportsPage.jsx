@@ -48,6 +48,7 @@ export default function ReportsPage() {
       <PageHeader
         title="Reportes de cumplimiento"
         subtitle="Cumplimiento a tiempo = realizadas a tiempo / exigibles. N/A cuando nada es exigible todavía."
+        tour="reportes"
         actions={
           <>
             <YearSelector value={year} years={meta.data?.years} onChange={(y) => setParams({ year: y })} />
@@ -59,16 +60,16 @@ export default function ReportsPage() {
       {monthly.isLoading && <FullPageSpinner />}
       {totals && (
         <div className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-tour="reportes-totales">
             <Stat label={`Cumplimiento a tiempo ${year}`} value={formatPct(totals.onTime)} sub={`${totals.aTiempo} de ${totals.exigibles} exigibles`} />
             <Stat label={`Cumplimiento total ${year}`} value={formatPct(totals.total)} sub={`Incluye ${totals.fueraDeTiempo} fuera de tiempo`} />
             <Stat label="Programadas" value={totals.programadas} sub={`${totals.noRealizadas} no realizadas · ${totals.pendientesValidacion} en validación`} />
             <Stat label="Vencidas abiertas" value={totals.vencidas} sub="Programadas con fecha pasada" />
           </div>
-          <Card title={`Cumplimiento por mes · ${year}`}>
+          <Card title={`Cumplimiento por mes · ${year}`} tour="reportes-grafica">
             <ComplianceByMonthChart rows={monthly.data.rows} />
           </Card>
-          <Card title="Detalle" actions={<Tabs tabs={GROUPS} value={group.value} onChange={(v) => setParams({ groupBy: v })} label="Agrupar por" />} bodyClassName="p-2">
+          <Card title="Detalle" actions={<Tabs tabs={GROUPS} value={group.value} onChange={(v) => setParams({ groupBy: v })} label="Agrupar por" />} bodyClassName="p-2" tour="reportes-detalle">
             {grouped.data ? <ComplianceTable rows={grouped.data.rows} totals={grouped.data.totals} firstHeader={group.header} /> : <FullPageSpinner />}
           </Card>
         </div>

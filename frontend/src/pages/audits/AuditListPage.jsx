@@ -32,6 +32,7 @@ export default function AuditListPage() {
       <PageHeader
         title="Catálogo de auditorías"
         subtitle={`Programa ${year}`}
+        tour="catalogo"
         actions={
           hasRole('ADMIN') && (
             <Link to={PATHS.auditNew} className="rounded-control bg-accent px-4 py-1.5 text-sm font-medium text-white shadow-md shadow-accent/25 hover:brightness-110">
@@ -40,10 +41,10 @@ export default function AuditListPage() {
           )
         }
       />
-      <Card className="mb-4" bodyClassName="p-4">
+      <Card className="mb-4" bodyClassName="p-4" tour="catalogo-filtros">
         <AuditFilters values={{ ...params, year }} onChange={setParams} years={meta.data?.years} customers={meta.data?.customers} groups={groups.data} />
       </Card>
-      <Card bodyClassName="p-2">
+      <Card bodyClassName="p-2" tour="catalogo-tabla">
         {audits.isLoading && <FullPageSpinner />}
         {audits.error && <Alert tone="danger">{errorMessage(audits.error)}</Alert>}
         {audits.data && <AuditTable items={audits.data} />}

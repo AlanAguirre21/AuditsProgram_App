@@ -71,6 +71,7 @@ export const es = {
     notificationRules: 'Reglas de notificación',
     notifications: 'Notificaciones enviadas',
     settings: 'Configuración',
+    ottoQuestions: 'Preguntas a OTTO',
     profile: 'Mi perfil',
     logout: 'Cerrar sesión',
     admin: 'Administración',

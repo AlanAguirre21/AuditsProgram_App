@@ -13,5 +13,6 @@ import './modules/imports/import.model.js';
 import './modules/notifications/notificationLog.model.js';
 import './modules/notifications/notificationRule.model.js';
 import './modules/occurrences/occurrence.model.js';
+import './modules/otto/ottoQuestion.model.js';
 import './modules/settings/settings.model.js';
 import './modules/users/user.model.js';
