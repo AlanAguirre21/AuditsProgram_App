@@ -4,17 +4,17 @@
 import { NOTIFICATION_TYPE as T } from '../constants/notifications.js';
 import { STATUS } from '../constants/statuses.js';
 import { isWorkingDay, todayKey, yearOf } from '../utils/dates.js';
-import { nonWorkingSet } from '../modules/calendar/calendar.service.js';
-import * as changelog from '../modules/changelog/changelog.service.js';
-import { retryFailed } from '../modules/notifications/dispatcher.js';
-import { NotificationLog } from '../modules/notifications/notificationLog.model.js';
-import { NotificationRule } from '../modules/notifications/notificationRule.model.js';
-import { getDefaultRule, occurrenceLink, ruleFor, sendToUsers, supervisorsQuery } from '../modules/notifications/notifications.service.js';
-import { computeActions, resolveRecipients } from '../modules/notifications/schedule.js';
-import { buildMessage } from '../modules/notifications/templates/messages.js';
-import { Occurrence } from '../modules/occurrences/occurrence.model.js';
-import { getSettings } from '../modules/settings/settings.service.js';
-import { User } from '../modules/users/user.model.js';
+import { nonWorkingSet } from '../services/calendar.service.js';
+import * as changelog from '../services/changelog.service.js';
+import { retryFailed } from '../services/notifications/dispatcher.js';
+import { NotificationLog } from '../models/notificationLog.model.js';
+import { NotificationRule } from '../models/notificationRule.model.js';
+import { getDefaultRule, occurrenceLink, ruleFor, sendToUsers, supervisorsQuery } from '../services/notifications.service.js';
+import { computeActions, resolveRecipients } from '../services/notifications/schedule.js';
+import { buildMessage } from '../services/notifications/templates/messages.js';
+import { Occurrence } from '../models/occurrence.model.js';
+import { getSettings } from '../services/settings.service.js';
+import { User } from '../models/user.model.js';
 
 const USER_FIELDS = 'name email active notificationPrefs managerId';
 

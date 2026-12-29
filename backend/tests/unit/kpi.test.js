@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseDateKey } from '../../src/utils/dates.js';
-import { completionStatus, derivedState } from '../../src/modules/occurrences/occurrence.logic.js';
-import { computeKpis, pct } from '../../src/modules/reports/kpi.js';
+import { completionStatus, derivedState } from '../../src/services/occurrences/occurrence.logic.js';
+import { computeKpis, pct } from '../../src/services/reports/kpi.js';
 
 const occ = (due, status, extra = {}) => ({ dueDate: parseDateKey(due), originalDueDate: parseDateKey(due), status, ...extra });
 const many = (n, due, status) => Array.from({ length: n }, () => occ(due, status));

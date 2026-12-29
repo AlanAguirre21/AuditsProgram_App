@@ -8,8 +8,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { connectDb } from '../../src/config/db.js';
 import { env } from '../../src/config/env.js';
-import { ensureAdmin } from '../../src/modules/users/ensureAdmin.js';
-import { User } from '../../src/modules/users/user.model.js';
+import { ensureAdmin } from '../../src/services/users/ensureAdmin.js';
+import { User } from '../../src/models/user.model.js';
 
 // vi.mock is hoisted above the imports; vi.hoisted makes `sent` available to its factory.
 const sent = vi.hoisted(() => []);

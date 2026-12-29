@@ -1,6 +1,6 @@
 import os from 'node:os';
 import { logger } from '../config/logger.js';
-import { JobLock, JobRun } from './job.models.js';
+import { JobLock, JobRun } from '../models/job.models.js';
 
 const LOCK_TTL_MS = 30 * 60 * 1000;
 const OWNER = `${os.hostname()}:${process.pid}`;

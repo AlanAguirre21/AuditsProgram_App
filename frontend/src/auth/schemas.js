@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// Mirrors backend/src/modules/auth/auth.validation.js
+// Mirrors backend/src/validations/auth.validation.js
 export const passwordSchema = z
   .string()
   .min(10, 'Mínimo 10 caracteres')

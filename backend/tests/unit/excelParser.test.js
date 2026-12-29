@@ -3,8 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildTemplate } from '../fixtures/buildTemplate.js';
-import { cleanName, mapCategory, parseProgramWorkbook, parseRequiredBy } from '../../src/modules/imports/excelParser.js';
-import { computeIssues, groupKey } from '../../src/modules/imports/imports.service.js';
+import { cleanName, mapCategory, parseProgramWorkbook, parseRequiredBy } from '../../src/services/imports/excelParser.js';
+import { computeIssues, groupKey } from '../../src/services/imports.service.js';
 
 describe('excelParser field mapping', () => {
   it('maps categories', () => {

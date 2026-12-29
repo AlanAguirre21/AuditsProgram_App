@@ -8,7 +8,7 @@
  *   node src/worker.js --run year-close --year 2025
  */
 import { parseArgs } from 'node:util';
-import './models.js';
+import './models/index.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { runWeeklyDigest } from './jobs/digest.job.js';
 import { runDailyNotifications } from './jobs/notifications.job.js';

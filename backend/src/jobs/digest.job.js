@@ -2,13 +2,13 @@
 import { NOTIFICATION_TYPE as T } from '../constants/notifications.js';
 import { OPEN_STATUSES, RESCHEDULE_STATUS, STATUS } from '../constants/statuses.js';
 import { addDays, monthOf, parseDateKey, toDateKey, todayKey, yearOf } from '../utils/dates.js';
-import { NotificationLog } from '../modules/notifications/notificationLog.model.js';
-import { appLink, getDefaultRule, sendToUsers, supervisorsQuery } from '../modules/notifications/notifications.service.js';
-import { buildMessage } from '../modules/notifications/templates/messages.js';
-import { Occurrence } from '../modules/occurrences/occurrence.model.js';
-import { computeKpis } from '../modules/reports/kpi.js';
-import { getSettings } from '../modules/settings/settings.service.js';
-import { User } from '../modules/users/user.model.js';
+import { NotificationLog } from '../models/notificationLog.model.js';
+import { appLink, getDefaultRule, sendToUsers, supervisorsQuery } from '../services/notifications.service.js';
+import { buildMessage } from '../services/notifications/templates/messages.js';
+import { Occurrence } from '../models/occurrence.model.js';
+import { computeKpis } from '../services/reports/kpi.js';
+import { getSettings } from '../services/settings.service.js';
+import { User } from '../models/user.model.js';
 
 const populate = (q) => q.populate('definitionId', 'code name').populate('ownerUserId', 'name').sort({ dueDate: 1 }).lean();
 

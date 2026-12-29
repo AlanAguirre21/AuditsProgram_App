@@ -6,10 +6,10 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { connectDb } from '../../src/config/db.js';
-import { hashPassword } from '../../src/modules/auth/auth.service.js';
-import { maskPersonalData } from '../../src/modules/otto/otto.routes.js';
-import { OttoQuestion } from '../../src/modules/otto/ottoQuestion.model.js';
-import { User } from '../../src/modules/users/user.model.js';
+import { hashPassword } from '../../src/services/auth.service.js';
+import { maskPersonalData } from '../../src/services/otto.service.js';
+import { OttoQuestion } from '../../src/models/ottoQuestion.model.js';
+import { User } from '../../src/models/user.model.js';
 
 const codes = vi.hoisted(() => new Map());
 vi.mock('../../src/integrations/teams/twoFactorWorkflow.js', () => ({

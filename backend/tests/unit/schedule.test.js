@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RULE } from '../../src/constants/notifications.js';
-import { computeActions, resolveRecipients } from '../../src/modules/notifications/schedule.js';
+import { computeActions, resolveRecipients } from '../../src/services/notifications/schedule.js';
 import { parseDateKey } from '../../src/utils/dates.js';
 
 // Due date: Wednesday 2026-09-30.

@@ -1,7 +1,7 @@
 /** BR-40: on January 5, open occurrences of the previous year become NO_REALIZADA. */
 import { STATUS } from '../constants/statuses.js';
-import * as changelog from '../modules/changelog/changelog.service.js';
-import { Occurrence } from '../modules/occurrences/occurrence.model.js';
+import * as changelog from '../services/changelog.service.js';
+import { Occurrence } from '../models/occurrence.model.js';
 
 export const YEAR_CLOSE_REASON = 'Cierre automático del programa anual (5 de enero)';
 

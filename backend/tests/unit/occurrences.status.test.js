@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { STATUSES } from '../../src/constants/statuses.js';
-import { TRANSITIONS, assertTransition, canTransition } from '../../src/modules/occurrences/occurrences.status.js';
+import { TRANSITIONS, assertTransition, canTransition } from '../../src/services/occurrences/occurrences.status.js';
 
 describe('occurrences.status', () => {
   it('allows every listed transition', () => {

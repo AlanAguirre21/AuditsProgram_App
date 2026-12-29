@@ -4,7 +4,7 @@
  */
 import { logger } from '../config/logger.js';
 import { APP_TZ, todayKey, yearOf } from '../utils/dates.js';
-import { getSettings } from '../modules/settings/settings.service.js';
+import { getSettings } from '../services/settings.service.js';
 import { runWeeklyDigest } from './digest.job.js';
 import { runDailyNotifications } from './notifications.job.js';
 import { alreadyRan, runJob } from './runtime.js';

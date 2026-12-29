@@ -1,9 +1,9 @@
-import './models.js';
+import './models/index.js';
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
-import { ensureAdmin } from './modules/users/ensureAdmin.js';
+import { ensureAdmin } from './services/users/ensureAdmin.js';
 import { startScheduler } from './jobs/scheduler.js';
 
 async function main() {

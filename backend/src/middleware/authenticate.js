@@ -1,5 +1,5 @@
-import { verifyAccessToken } from '../modules/auth/token.js';
-import { User } from '../modules/users/user.model.js';
+import { verifyAccessToken } from '../services/auth/token.js';
+import { User } from '../models/user.model.js';
 import { AppError } from '../utils/AppError.js';
 
 export async function authenticate(req, _res, next) {

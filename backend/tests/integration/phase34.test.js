@@ -8,14 +8,14 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { connectDb } from '../../src/config/db.js';
-import { AuditDefinition } from '../../src/modules/audits/auditDefinition.model.js';
-import { hashPassword } from '../../src/modules/auth/auth.service.js';
-import { Group } from '../../src/modules/groups/group.model.js';
-import { mapDueDate } from '../../src/modules/imports/rollover.service.js';
-import { NotificationLog } from '../../src/modules/notifications/notificationLog.model.js';
-import { flushNotifications } from '../../src/modules/notifications/notifications.service.js';
-import { Occurrence } from '../../src/modules/occurrences/occurrence.model.js';
-import { User } from '../../src/modules/users/user.model.js';
+import { AuditDefinition } from '../../src/models/auditDefinition.model.js';
+import { hashPassword } from '../../src/services/auth.service.js';
+import { Group } from '../../src/models/group.model.js';
+import { mapDueDate } from '../../src/services/rollover.service.js';
+import { NotificationLog } from '../../src/models/notificationLog.model.js';
+import { flushNotifications } from '../../src/services/notifications.service.js';
+import { Occurrence } from '../../src/models/occurrence.model.js';
+import { User } from '../../src/models/user.model.js';
 import { parseDateKey } from '../../src/utils/dates.js';
 
 // vi.mock is hoisted above the imports; vi.hoisted makes `codes` available to its factory.

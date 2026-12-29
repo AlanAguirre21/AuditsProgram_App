@@ -15,8 +15,8 @@
 import { parseArgs } from 'node:util';
 import { connectDb, disconnectDb } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
-import { ensureAdmin } from '../src/modules/users/ensureAdmin.js';
-import { User } from '../src/modules/users/user.model.js';
+import { ensureAdmin } from '../src/services/users/ensureAdmin.js';
+import { User } from '../src/models/user.model.js';
 
 const { values } = parseArgs({
   options: { email: { type: 'string' }, name: { type: 'string' }, password: { type: 'string' }, demo: { type: 'boolean' } },

@@ -32,7 +32,7 @@ const schema = z.object({
   // Empty = cards without logo.
   BRAND_LOGO_PATH: z.string().trim().default('../frontend/public/ZF-Logo.png'),
 
-  // Fixed administrator account, enforced on every API start (see src/modules/users/ensureAdmin.js).
+  // Fixed administrator account, enforced on every API start (see src/services/users/ensureAdmin.js).
   // ADMIN_EMAIL = the account's real email (receives the Teams codes and notifications).
   // ADMIN_USERNAME = optional login alias for that account (e.g. admin@zf.com); it is not a user.
   ADMIN_EMAIL: z.string().trim().toLowerCase().email().optional().or(z.literal('')).default(''),
