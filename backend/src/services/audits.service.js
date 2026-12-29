@@ -30,17 +30,12 @@ export async function list(query = {}) {
     .populate('defaultOwnerUserId', USER_FIELDS)
     .lean();
 
-  const counts = await Occurrence.aggregate([
-    { $match: { definitionId: { $in: defs.map((d) => d._id) } } },
-    { $group: { _id: { def: '$definitionId', status: '$status' }, n: { $sum: 1 } } },
-  ]);
-  const byDef = {};
-  for (const c of counts) {
-    const k = String(c._id.def);
-    byDef[k] ??= {};
-    byDef[k][c._id.status] = c.n;
+  const byDef = Object.fromEntries(defs.map((d) => [d._id, {}]));
+  for (const o of await Occurrence.find({}, { definitionId: 1, status: 1 }).lean()) {
+    const counts = byDef[o.definitionId];
+    if (counts) counts[o.status] = (counts[o.status] ?? 0) + 1;
   }
-  return defs.map((d) => ({ ...d, occurrenceCounts: byDef[String(d._id)] ?? {} }));
+  return defs.map((d) => ({ ...d, occurrenceCounts: byDef[d._id] }));
 }
 
 export async function distinctCustomers(year) {

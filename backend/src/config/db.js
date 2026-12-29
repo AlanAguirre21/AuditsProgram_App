@@ -1,45 +1,16 @@
-import mongoose from 'mongoose';
+import '../models/index.js';
+import * as runtime from '../data/runtime.js';
 import { env } from './env.js';
 import { logger } from './logger.js';
 
-let transactionsSupported = false;
+export { hubStatus, isDataReady, isOpen, withTransaction } from '../data/runtime.js';
 
-export async function connectDb(uri = env.MONGO_URI) {
-  mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
-  try {
-    const hello = await mongoose.connection.db.admin().command({ hello: 1 });
-    transactionsSupported = Boolean(hello.setName);
-  } catch {
-    transactionsSupported = false;
-  }
-  if (!transactionsSupported) {
-    logger.warn('MongoDB is not a replica set: multi-document writes run WITHOUT transactions.');
-  }
-  logger.info({ db: mongoose.connection.name, transactionsSupported }, 'MongoDB connected');
-  return mongoose.connection;
+/** Opens the local file and loads the audits from the Data-Hub (never in demo mode). */
+export async function connectDb({ file = env.LOCAL_DB_PATH, hubUrl = env.isDemo ? '' : env.DATAHUB_URL, refreshMs = env.DATAHUB_REFRESH_SECONDS * 1000 } = {}) {
+  // Safety net: automated tests can only talk to a Data-Hub running on this machine.
+  if (env.isTest && hubUrl && !['127.0.0.1', 'localhost'].includes(new URL(hubUrl).hostname)) throw new Error('Tests must not use the real Data-Hub');
+  await runtime.open({ file, hubUrl, refreshMs });
+  logger.info({ file, dataHub: runtime.hubStatus() }, 'Database open');
 }
 
-export async function disconnectDb() {
-  await mongoose.disconnect();
-}
-
-export const supportsTransactions = () => transactionsSupported;
-
-/**
- * Runs `fn(session)` inside a transaction when the server supports it.
- * On a standalone server `session` is undefined and the writes are not atomic.
- */
-export async function withTransaction(fn) {
-  if (!transactionsSupported) return fn(undefined);
-  const session = await mongoose.startSession();
-  try {
-    let result;
-    await session.withTransaction(async () => {
-      result = await fn(session);
-    });
-    return result;
-  } finally {
-    await session.endSession();
-  }
-}
+export const disconnectDb = (options) => runtime.close(options);

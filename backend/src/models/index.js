@@ -1,6 +1,5 @@
 /**
- * Registers every Mongoose model. Imported by both entry points (server.js, worker.js) so that
- * populate() works no matter which files a process happens to load.
+ * Registers every model. Imported by config/db.js so that all of them are loaded when it connects.
  */
 import './job.models.js';
 import './auditDefinition.model.js';

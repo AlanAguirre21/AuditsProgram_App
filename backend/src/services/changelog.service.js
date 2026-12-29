@@ -1,15 +1,12 @@
-import mongoose from 'mongoose';
 import { escapeRegex, pageMeta, parsePagination } from '../utils/pagination.js';
-import { ChangeLog } from '../models/changeLog.model.js';
+import { sortDocs } from '../data/query.js';
+import { ChangeLog, PRIVATE_ENTITIES, PrivateChangeLog } from '../models/changeLog.model.js';
 
 const normalize = (v) => {
-  if (v instanceof mongoose.Types.ObjectId) return v.toString();
   if (v instanceof Date) return v.toISOString();
   if (Array.isArray(v)) return v.map(normalize);
   if (v && typeof v === 'object' && !(v instanceof Buffer)) {
-    // Mongoose nested paths may expose a toObject() that returns undefined: fall back to the value.
-    const src = (typeof v.toObject === 'function' ? v.toObject() : v) ?? v;
-    return Object.fromEntries(Object.entries(src).map(([k, x]) => [k, normalize(x)]));
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, normalize(x)]));
   }
   return v;
 };
@@ -29,12 +26,14 @@ export function diff(before = {}, after = {}, fields = Object.keys(after)) {
   return { before: b, after: a, changed: Object.keys(a).length > 0 };
 }
 
+const logFor = (entity) => (PRIVATE_ENTITIES.includes(entity) ? PrivateChangeLog : ChangeLog);
+
 /**
- * Appends one change log entry. Pass `session` to write inside the caller's transaction.
+ * Appends one change log entry: accounts and configuration on this server, the rest in the Data-Hub. Pass `session` to write inside the caller's transaction.
  * `user` may be null for system actions.
  */
 export async function record({ entity, entityId, action, before, after, reason, meta, user, system = false, at, session }) {
-  const [doc] = await ChangeLog.create(
+  const [doc] = await logFor(entity).create(
     [
       {
         entity,
@@ -68,13 +67,15 @@ export async function list(query) {
   }
   if (query.q) filter.reason = { $regex: escapeRegex(query.q), $options: 'i' };
 
-  const [items, total] = await Promise.all([
-    ChangeLog.find(filter).sort(pg.sort).skip(pg.skip).limit(pg.limit).populate('userId', 'name email').lean(),
-    ChangeLog.countDocuments(filter),
+  const logs = query.entity ? [logFor(query.entity)] : [ChangeLog, PrivateChangeLog];
+  const [pages, totals] = await Promise.all([
+    Promise.all(logs.map((L) => L.find(filter).sort(pg.sort).limit(pg.skip + pg.limit).populate('userId', 'name email').lean())),
+    Promise.all(logs.map((L) => L.countDocuments(filter))),
   ]);
-  return { items, meta: pageMeta(pg, total) };
+  const items = sortDocs(pages.flat(), pg.sort).slice(pg.skip, pg.skip + pg.limit);
+  return { items, meta: pageMeta(pg, totals.reduce((a, b) => a + b, 0)) };
 }
 
 export async function forEntity(entity, entityId) {
-  return ChangeLog.find({ entity, entityId }).sort({ at: -1 }).populate('userId', 'name email').lean();
+  return logFor(entity).find({ entity, entityId }).sort({ at: -1 }).populate('userId', 'name email').lean();
 }

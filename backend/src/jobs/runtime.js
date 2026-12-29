@@ -1,3 +1,4 @@
+import { DuplicateKeyError } from '../data/errors.js';
 import os from 'node:os';
 import { logger } from '../config/logger.js';
 import { JobLock, JobRun } from '../models/job.models.js';
@@ -6,7 +7,7 @@ const LOCK_TTL_MS = 30 * 60 * 1000;
 const OWNER = `${os.hostname()}:${process.pid}`;
 
 /**
- * Runs `fn` under a MongoDB lock and records the run in jobRuns.
+ * Runs `fn` under a lock and records the run in jobRuns.
  * Returns the JobRun document, or null if another instance holds the lock.
  * `fn` returns { processed, sent, failed, details, skipped }.
  * `force` runs it even if it already completed for this key (manual re-run from the CLI).
@@ -15,7 +16,7 @@ export async function runJob(job, runKey, fn, { force = false } = {}) {
   try {
     await JobLock.create({ _id: job, owner: OWNER, expiresAt: new Date(Date.now() + LOCK_TTL_MS) });
   } catch (err) {
-    if (err?.code === 11000) {
+    if (err instanceof DuplicateKeyError) {
       logger.warn({ job }, 'job is locked by another worker; skipped');
       return null;
     }

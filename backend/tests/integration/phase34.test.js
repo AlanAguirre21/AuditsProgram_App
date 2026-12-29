@@ -3,11 +3,9 @@
  * notification rules/log/test and event notifications.
  */
 import ExcelJS from 'exceljs';
-import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
-import { connectDb } from '../../src/config/db.js';
 import { AuditDefinition } from '../../src/models/auditDefinition.model.js';
 import { hashPassword } from '../../src/services/auth.service.js';
 import { Group } from '../../src/models/group.model.js';
@@ -17,6 +15,7 @@ import { flushNotifications } from '../../src/services/notifications.service.js'
 import { Occurrence } from '../../src/models/occurrence.model.js';
 import { User } from '../../src/models/user.model.js';
 import { parseDateKey } from '../../src/utils/dates.js';
+import { startTestDb, stopTestDb } from '../helpers/testDb.js';
 
 // vi.mock is hoisted above the imports; vi.hoisted makes `codes` available to its factory.
 const codes = vi.hoisted(() => new Map());
@@ -49,9 +48,7 @@ const binary = (res, cb) => {
 };
 
 beforeAll(async () => {
-  await connectDb(process.env.MONGO_URI);
-  await mongoose.connection.db.dropDatabase();
-  await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes()));
+  await startTestDb();
   app = createApp();
   const hash = await hashPassword(PASSWORD);
   const [admin, admin2, manager, owner, viewer] = await User.create([
@@ -78,8 +75,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await flushNotifications();
-  await mongoose.connection.db.dropDatabase();
-  await mongoose.disconnect();
+  await stopTestDb();
 });
 
 describe('reports (phase 3)', () => {

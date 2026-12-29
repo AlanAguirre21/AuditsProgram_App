@@ -27,7 +27,8 @@ export default function AppLayout() {
             </aside>
           </div>
         )}
-        <main id="main" className="min-w-0 flex-1 px-4 py-5 lg:px-8 lg:py-7">
+        {/* The space at the bottom lets the last buttons scroll clear of OTTO, who stands in that corner. */}
+        <main id="main" className="min-w-0 flex-1 px-4 pb-48 pt-5 lg:px-8 lg:pt-7">
           <ErrorBoundary>
             <Suspense fallback={<FullPageSpinner />}>
               <Outlet />

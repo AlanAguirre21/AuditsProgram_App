@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import mongoose from 'mongoose';
+import { hubStatus, isDataReady, isOpen } from '../config/db.js';
 import { workerHealth } from '../jobs/runtime.js';
 import { authenticate } from '../middleware/authenticate.js';
 import notificationsRoutes from './notifications.routes.js';
@@ -21,9 +21,9 @@ const router = Router();
 
 // Public
 router.get('/health', async (_req, res) => {
-  const dbOk = mongoose.connection.readyState === 1;
-  const worker = dbOk ? await workerHealth().catch(() => ({ status: 'unknown', lastRunAt: null })) : { status: 'unknown', lastRunAt: null };
-  res.status(dbOk ? 200 : 503).json({ api: 'ok', db: dbOk ? 'ok' : 'down', worker });
+  const dbOk = isOpen() && isDataReady();
+  const worker = isOpen() ? await workerHealth().catch(() => ({ status: 'unknown', lastRunAt: null })) : { status: 'unknown', lastRunAt: null };
+  res.status(dbOk ? 200 : 503).json({ api: 'ok', db: dbOk ? 'ok' : 'down', dataHub: hubStatus(), worker });
 });
 router.use('/auth', authRoutes);
 

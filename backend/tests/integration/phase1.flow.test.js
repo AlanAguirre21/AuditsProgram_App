@@ -1,18 +1,17 @@
 /**
- * Phase 1 end-to-end flow over HTTP against a throwaway database (TEST_MONGO_URI or
- * mongodb://127.0.0.1:27017/auditsprogram_test). The database is dropped before and after.
+ * Phase 1 end-to-end flow over HTTP against an in-memory database and a stand-in Data-Hub.
  */
 import fs from 'node:fs/promises';
-import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
-import { connectDb } from '../../src/config/db.js';
+import { env } from '../../src/config/env.js';
 import { hashPassword } from '../../src/services/auth.service.js';
 import { flushNotifications } from '../../src/services/notifications.service.js';
 import { User } from '../../src/models/user.model.js';
 import { addDays, todayKey, yearOf } from '../../src/utils/dates.js';
 import { buildTemplate } from '../fixtures/buildTemplate.js';
+import { startTestDb, stopTestDb } from '../helpers/testDb.js';
 
 // vi.mock is hoisted above the imports; vi.hoisted makes `codes` available to its factory.
 const codes = vi.hoisted(() => new Map());
@@ -42,9 +41,7 @@ const tokens = {};
 const ids = {};
 
 beforeAll(async () => {
-  await connectDb(process.env.MONGO_URI);
-  await mongoose.connection.db.dropDatabase();
-  await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes()));
+  await startTestDb();
   app = createApp();
   await User.create([
     { name: 'Admin Uno', email: 'admin1@zf.com', roles: ['ADMIN', 'OWNER'], isQualitySupervisor: true, passwordHash: await hashPassword(PASSWORD) },
@@ -54,9 +51,8 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await flushNotifications();
-  await mongoose.connection.db.dropDatabase();
-  await mongoose.disconnect();
-  await fs.rm('./tests/.storage', { recursive: true, force: true });
+  await stopTestDb();
+  await fs.rm(env.LOCAL_STORAGE_PATH, { recursive: true, force: true });
 });
 
 describe('auth: register + login with Teams 2FA', () => {

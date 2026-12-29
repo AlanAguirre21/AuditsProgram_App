@@ -13,7 +13,7 @@ import routes from './routes/index.js';
 
 // Built frontend (`npm run build` in frontend/). When it exists the API also serves the web app,
 // so production is a single port; in development Vite serves it on 5190 instead.
-const frontendDist = fileURLToPath(new URL('../../frontend/dist', import.meta.url));
+const frontendDist = env.FRONTEND_DIST || fileURLToPath(new URL('../../frontend/dist', import.meta.url));
 
 export function createApp() {
   const app = express();

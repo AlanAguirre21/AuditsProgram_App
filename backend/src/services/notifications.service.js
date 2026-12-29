@@ -1,3 +1,4 @@
+import { DuplicateKeyError } from '../data/errors.js';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { CHANNEL, DEFAULT_RULE, NOTIFICATION_TYPE as T } from '../constants/notifications.js';
@@ -23,7 +24,7 @@ export async function getDefaultRule() {
   try {
     return (await NotificationRule.create(DEFAULT_RULE)).toObject();
   } catch (err) {
-    if (err?.code === 11000) return NotificationRule.findOne({ isDefault: true }).lean();
+    if (err instanceof DuplicateKeyError) return NotificationRule.findOne({ isDefault: true }).lean();
     throw err;
   }
 }

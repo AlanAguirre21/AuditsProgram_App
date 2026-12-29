@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import { defineModel, t } from '../data/model.js';
 
 export const CHANGE_ENTITIES = [
   'AuditDefinition',
@@ -34,33 +34,25 @@ export const CHANGE_ACTIONS = [
   'PASSWORD_RESET',
 ];
 
-const changeLogSchema = new mongoose.Schema(
-  {
-    entity: { type: String, enum: CHANGE_ENTITIES, required: true },
-    entityId: { type: mongoose.Schema.Types.ObjectId, required: true },
-    action: { type: String, enum: CHANGE_ACTIONS, required: true },
-    before: { type: mongoose.Schema.Types.Mixed },
-    after: { type: mongoose.Schema.Types.Mixed },
-    reason: { type: String },
+/** Entities whose history holds emails, roles or configuration: it stays on this server. */
+export const PRIVATE_ENTITIES = ['User', 'Settings', 'NotificationRule'];
+
+const options = {
+  appendOnly: true,
+  fields: {
+    entity: t.string({ enum: CHANGE_ENTITIES, required: true }),
+    entityId: t.id(undefined, { required: true }),
+    action: t.string({ enum: CHANGE_ACTIONS, required: true }),
+    before: t.mixed(),
+    after: t.mixed(),
+    reason: t.string(),
     /** Free-form context (e.g. selfValidated, imported revision number). */
-    meta: { type: mongoose.Schema.Types.Mixed },
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-    system: { type: Boolean, default: false },
-    at: { type: Date, default: Date.now, required: true },
+    meta: t.mixed(),
+    userId: t.id('User', { default: null }),
+    system: t.boolean({ default: false }),
+    at: t.date({ default: () => new Date(), required: true }),
   },
-  { collection: 'changeLog', versionKey: false },
-);
-
-changeLogSchema.index({ entity: 1, entityId: 1, at: -1 });
-changeLogSchema.index({ userId: 1, at: -1 });
-changeLogSchema.index({ at: -1 });
-
-// Append-only: block updates and deletes at the model level.
-const blocked = function () {
-  throw new Error('changeLog is append-only');
 };
-for (const op of ['updateOne', 'updateMany', 'findOneAndUpdate', 'deleteOne', 'deleteMany', 'findOneAndDelete', 'replaceOne']) {
-  changeLogSchema.pre(op, blocked);
-}
 
-export const ChangeLog = mongoose.model('ChangeLog', changeLogSchema);
+export const ChangeLog = defineModel('ChangeLog', { ...options, hub: 'change_log' });
+export const PrivateChangeLog = defineModel('PrivateChangeLog', options);

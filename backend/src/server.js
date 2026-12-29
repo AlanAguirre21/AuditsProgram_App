@@ -1,4 +1,3 @@
-import './models/index.js';
 import { createApp } from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { env } from './config/env.js';
@@ -26,7 +25,7 @@ async function main() {
     logger.info(`${signal} received, shutting down`);
     stopScheduler?.();
     server.close(async () => {
-      await disconnectDb();
+      await disconnectDb(); // also sends what is still queued for the Data-Hub
       process.exit(0);
     });
     setTimeout(() => process.exit(1), 10_000).unref();

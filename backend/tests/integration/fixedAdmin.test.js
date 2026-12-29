@@ -2,14 +2,13 @@
  * Fixed admin account (ensureAdmin) and its login alias: typing ADMIN_USERNAME (admin@zf.com)
  * logs into the ADMIN_EMAIL account, and the 2FA code goes to that real email.
  */
-import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
-import { connectDb } from '../../src/config/db.js';
 import { env } from '../../src/config/env.js';
 import { ensureAdmin } from '../../src/services/users/ensureAdmin.js';
 import { User } from '../../src/models/user.model.js';
+import { startTestDb, stopTestDb } from '../helpers/testDb.js';
 
 // vi.mock is hoisted above the imports; vi.hoisted makes `sent` available to its factory.
 const sent = vi.hoisted(() => []);
@@ -26,15 +25,12 @@ let app;
 
 beforeAll(async () => {
   Object.assign(env, { ADMIN_EMAIL: ADMIN.email, ADMIN_USERNAME: ADMIN.username, ADMIN_NAME: ADMIN.name, ADMIN_PASSWORD: ADMIN.password });
-  await connectDb(process.env.MONGO_URI);
-  await mongoose.connection.db.dropDatabase();
-  await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes()));
+  await startTestDb();
   app = createApp();
 });
 
 afterAll(async () => {
-  await mongoose.connection.db.dropDatabase();
-  await mongoose.disconnect();
+  await stopTestDb();
 });
 
 describe('fixed admin account', () => {

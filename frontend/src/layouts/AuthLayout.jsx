@@ -3,13 +3,14 @@ import ZfLogo from '../assets/ZF_logo.svg';
 import { useAuth } from '../auth/useAuth.js';
 import { FullPageSpinner } from '../components/ui/Spinner.jsx';
 import es from '../i18n/es.js';
+import { safeNext } from '../utils/safeNext.js';
 
 /** Centered glass card for login, register and password reset. */
 export default function AuthLayout() {
   const { isAuthenticated, isLoading } = useAuth();
   const [params] = useSearchParams();
   if (isLoading) return <FullPageSpinner />;
-  if (isAuthenticated) return <Navigate to={params.get('next') || '/'} replace />;
+  if (isAuthenticated) return <Navigate to={safeNext(params.get('next'))} replace />;
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">

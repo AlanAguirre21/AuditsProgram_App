@@ -4,9 +4,9 @@ import StatusBadge from '../../../components/StatusBadge.jsx';
 import es from '../../../i18n/es.js';
 import { daysText, formatDate, formatDateTime } from '../../../utils/dates.js';
 
-function Item({ label, children }) {
+function Item({ label, className, children }) {
   return (
-    <div>
+    <div className={className}>
       <dt className="text-[11px] font-medium uppercase tracking-wide text-text-muted">{label}</dt>
       <dd className="mt-0.5 text-sm text-text">{children || '—'}</dd>
     </div>
@@ -57,11 +57,9 @@ export default function OccurrenceSummary({ occ }) {
           {def.evidenceRequired ? 'Evidencia obligatoria' : 'Evidencia opcional'} · {def.requiresValidation ? 'Requiere validación' : 'Sin validación'}
         </Item>
         {def.folderPath && (
-          <div className="sm:col-span-2 lg:col-span-3">
-            <Item label="Carpeta de documentos">
-              <span className="break-all font-mono text-xs">{def.folderPath}</span>
-            </Item>
-          </div>
+          <Item label="Carpeta de documentos" className="sm:col-span-2 lg:col-span-3">
+            <span className="break-all font-mono text-xs">{def.folderPath}</span>
+          </Item>
         )}
       </dl>
 
@@ -76,11 +74,9 @@ export default function OccurrenceSummary({ occ }) {
             </Item>
             <Item label="Referencia externa">{c.externalRef}</Item>
             {c.findingsSummary && (
-              <div className="sm:col-span-2 lg:col-span-4">
-                <Item label="Resumen de hallazgos">
-                  <span className="whitespace-pre-line">{c.findingsSummary}</span>
-                </Item>
-              </div>
+              <Item label="Resumen de hallazgos" className="sm:col-span-2 lg:col-span-4">
+                <span className="whitespace-pre-line">{c.findingsSummary}</span>
+              </Item>
             )}
             {occ.validation?.validatedAt && (
               <Item label="Validada por">

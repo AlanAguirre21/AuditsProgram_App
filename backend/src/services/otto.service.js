@@ -28,11 +28,7 @@ export async function listQuestions(query) {
 }
 
 export async function reviewQuestion(id, reviewed, user) {
-  const doc = await OttoQuestion.findByIdAndUpdate(
-    id,
-    { reviewed, reviewedAt: reviewed ? new Date() : null, reviewedBy: reviewed ? user._id : null },
-    { returnDocument: 'after' },
-  ).lean();
+  const doc = await OttoQuestion.findByIdAndUpdate(id, { reviewed, reviewedAt: reviewed ? new Date() : null, reviewedBy: reviewed ? user._id : null }).lean();
   if (!doc) throw AppError.notFound('Pregunta no encontrada');
   return doc;
 }

@@ -14,7 +14,7 @@ export default function PageHeader({ title, subtitle, actions, back, tour }) {
         {subtitle && <p className="mt-0.5 text-sm text-text-muted">{subtitle}</p>}
       </div>
       {actions && (
-        <div className="flex flex-wrap items-center gap-2" data-tour={tour ? `${tour}-acciones` : undefined}>
+        <div className="flex min-w-0 flex-wrap items-center gap-2" data-tour={tour ? `${tour}-acciones` : undefined}>
           {actions}
         </div>
       )}

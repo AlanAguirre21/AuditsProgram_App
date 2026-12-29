@@ -1,34 +1,25 @@
-import mongoose from 'mongoose';
+import { defineModel, t } from '../data/model.js';
 
-/** Lock so only one worker runs a job at a time (spec 11.2). Expires after 30 min. */
-const jobLockSchema = new mongoose.Schema(
-  {
-    _id: { type: String },
-    owner: { type: String },
-    expiresAt: { type: Date, required: true },
-  },
-  { collection: 'jobLocks', versionKey: false },
-);
-jobLockSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-export const JobLock = mongoose.model('JobLock', jobLockSchema);
+/** Lock so a job never runs twice at the same time (spec 11.2). Expires after 30 min. */
+export const JobLock = defineModel('JobLock', {
+  stringId: true,
+  ttl: { field: 'expiresAt', seconds: 0 },
+  fields: { owner: t.string(), expiresAt: t.date({ required: true }) },
+});
 
 /** One document per job execution; /health reads the last successful daily run. */
-const jobRunSchema = new mongoose.Schema(
-  {
-    job: { type: String, required: true },
+export const JobRun = defineModel('JobRun', {
+  fields: {
+    job: t.string({ required: true }),
     /** Business date the run is for (YYYY-MM-DD) or the year for yearClose. */
-    runKey: { type: String, required: true },
-    startedAt: { type: Date, required: true },
-    finishedAt: { type: Date },
-    status: { type: String, enum: ['RUNNING', 'SUCCESS', 'FAILED', 'SKIPPED'], required: true },
-    processed: { type: Number, default: 0 },
-    sent: { type: Number, default: 0 },
-    failed: { type: Number, default: 0 },
-    details: { type: mongoose.Schema.Types.Mixed },
-    error: { type: String },
+    runKey: t.string({ required: true }),
+    startedAt: t.date({ required: true }),
+    finishedAt: t.date(),
+    status: t.string({ enum: ['RUNNING', 'SUCCESS', 'FAILED', 'SKIPPED'], required: true }),
+    processed: t.number({ default: 0 }),
+    sent: t.number({ default: 0 }),
+    failed: t.number({ default: 0 }),
+    details: t.mixed(),
+    error: t.string(),
   },
-  { collection: 'jobRuns', versionKey: false },
-);
-jobRunSchema.index({ job: 1, runKey: 1, status: 1 });
-jobRunSchema.index({ job: 1, startedAt: -1 });
-export const JobRun = mongoose.model('JobRun', jobRunSchema);
+});

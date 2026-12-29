@@ -1,21 +1,21 @@
 /**
  * Demo data for testing every feature with every role.
  *
- *   npm run seed:demo          → rebuilds the DEMO database (<MONGO_URI db>_demo) from scratch
+ *   npm run seed:demo          → rebuilds the DEMO database (<LOCAL_STORAGE_PATH>-demo/app.db) from scratch
  *
- * It never touches the real database: it always runs in demo mode and only drops a database
- * whose name ends in "_demo". Data is created through the app's own services (real state
+ * It never touches the real data: it always runs in demo mode, which does not use the Data-Hub and
+ * keeps its database in a folder whose name ends in "-demo". Stop the demo app before running it. Data is created through the app's own services (real state
  * transitions, change log, evidence files) relative to today's date, then the daily
  * notifications job and the weekly digest run in dry-run mode.
  */
 // Must stay the first import: it forces --demo before src/config/env.js is evaluated.
 import './forceDemoMode.js';
 
-import mongoose from 'mongoose';
+import fs from 'node:fs/promises';
 import PDFDocument from 'pdfkit';
-import '../src/models/index.js';
 import { env } from '../src/config/env.js';
 import { connectDb, disconnectDb } from '../src/config/db.js';
+import { newId } from '../src/data/ids.js';
 import { ROLE } from '../src/constants/roles.js';
 import { hashPassword } from '../src/services/auth.service.js';
 import { User } from '../src/models/user.model.js';
@@ -42,15 +42,19 @@ if (env.isProd) {
 }
 
 // ----------------------------------------------------------------------------- reset demo DB
-await connectDb();
-const dbName = mongoose.connection.name;
-if (!dbName.endsWith('_demo')) {
-  console.error(`Refusing to seed "${dbName}": only databases ending in _demo are reset.`);
+const dbFile = env.LOCAL_DB_PATH;
+if (!env.isDemo || env.DATAHUB_URL || !/-demo[\\/]app\.db$/.test(dbFile)) {
+  console.error(`Refusing to seed "${dbFile}": only the demo database is reset.`);
   process.exit(1);
 }
-await mongoose.connection.db.dropDatabase();
-await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes()));
-console.log(`Demo database "${dbName}" reset.`);
+try {
+  await fs.rm(dbFile, { force: true });
+} catch (err) {
+  console.error(`Could not reset ${dbFile} (${err.code}). Stop the demo app and try again.`);
+  process.exit(1);
+}
+await connectDb();
+console.log(`Demo database "${dbFile}" reset.`);
 
 const T = todayKey();
 const Y = yearOf(T);
@@ -237,12 +241,12 @@ note('CANCELADA (excluida de los indicadores)', gar.occ[2]);
 // 3. Flechas: en validación (a tiempo) + reprogramación pendiente.
 const fle = await definition(
   { category: 'SISTEMA_CALIDAD', name: 'Special Process: Heat Treat System Assessment', standard: 'CQI-9', requiredBy: ['GM', 'Ford'], ownerGroupId: g.flechas._id, defaultOwnerUserId: u.raul._id, groupName: 'Equipo Flechas' },
-  [day(6), day(12)],
+  [day(6), day(12) !== day(6) ? day(12) : previousWorkingDay(addDays(day(6), -1), nw)], // both fall on the same day at year end
 );
 await attach(fle.occ[0], u.raul, 'CQI-9 tratamiento termico.pdf');
 await occurrences.complete(fle.occ[0], { performedAt: T, findings: findings(0, 2, 0), findingsSummary: 'Dos hallazgos menores en calibración de hornos.' }, u.raul);
 note('EN VALIDACIÓN (se validará como realizada a tiempo)', fle.occ[0]);
-await occurrences.requestReschedule(fle.occ[1], { requestedDate: day(25), reason: 'El horno 3 estará en mantenimiento mayor esa semana.' }, u.raul);
+await occurrences.requestReschedule(fle.occ[1], { requestedDate: day(25) !== day(12) ? day(25) : endOfMonth(Y, 12), reason: 'El horno 3 estará en mantenimiento mayor esa semana.' }, u.raul);
 note('REPROGRAMACIÓN PENDIENTE de aprobación', fle.occ[1]);
 
 // 4. Ana (ADMIN) registra la suya: otro ADMIN debe validarla (cuatro ojos).
@@ -304,7 +308,7 @@ const ext = await definition(
 await occurrences.updateOwner(ext.occ[0], { ownerUserId: u.ana._id, reason: 'Gerardo estará de vacaciones durante la visita de DQS.' }, u.bruno);
 note('EXTERNA (DQS, regla «Auditorías externas», reasignada de Gerardo a Ana)', ext.occ[0]);
 
-await changelog.record({ entity: 'Import', entityId: new mongoose.Types.ObjectId(), action: 'IMPORT', reason: `Emisión del programa de auditorías ${Y} (datos de demostración)`, system: true });
+await changelog.record({ entity: 'Import', entityId: newId(), action: 'IMPORT', reason: `Emisión del programa de auditorías ${Y} (datos de demostración)`, system: true });
 
 // ----------------------------------------------------------------------------- jobs (dry run)
 await flushNotifications();
@@ -323,5 +327,5 @@ for (const { label, occId } of log) {
   console.log(`  #${o.definitionId.code} ${toDateKey(o.dueDate)} ${o.status}${d ? `/${d}` : ''}${o.lastEscalationLevel ? ` N${o.lastEscalationLevel}` : ''} · ${o.ownerUserId.name} — ${label}`);
   console.log(`      ${env.appBaseUrl}/occurrences/${o._id}`);
 }
-console.log('\nStart the app in demo mode:  npm run dev:demo  (and optionally  npm run worker:demo)');
+console.log('\nStart the app in demo mode:  npm run dev:demo');
 await disconnectDb();

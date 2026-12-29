@@ -30,11 +30,10 @@ export async function buildDigestData(today = todayKey()) {
 
   const inactiveOwners = [];
   if (inactive.length) {
-    const counts = await Occurrence.aggregate([
-      { $match: { ownerUserId: { $in: inactive.map((u) => u._id) }, status: { $in: OPEN_STATUSES } } },
-      { $group: { _id: '$ownerUserId', count: { $sum: 1 } } },
-    ]);
-    for (const c of counts) inactiveOwners.push({ name: inactive.find((u) => String(u._id) === String(c._id))?.name, count: c.count });
+    for (const u of inactive) {
+      const count = await Occurrence.countDocuments({ ownerUserId: u._id, status: { $in: OPEN_STATUSES } });
+      if (count) inactiveOwners.push({ name: u.name, count });
+    }
   }
 
   const month = monthOf(today);

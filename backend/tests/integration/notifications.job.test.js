@@ -2,9 +2,7 @@
  * Phase 2 acceptance: with a fixed date the worker sends exactly the notifications of spec 8.1,
  * running twice sends nothing new, and EN_VALIDACION gets no reminders.
  */
-import mongoose from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { connectDb } from '../../src/config/db.js';
 import { runDailyNotifications } from '../../src/jobs/notifications.job.js';
 import { runJob } from '../../src/jobs/runtime.js';
 import { runYearClose } from '../../src/jobs/yearClose.job.js';
@@ -17,6 +15,7 @@ import { Occurrence } from '../../src/models/occurrence.model.js';
 import { Settings } from '../../src/models/settings.model.js';
 import { User } from '../../src/models/user.model.js';
 import { parseDateKey } from '../../src/utils/dates.js';
+import { startTestDb, stopTestDb } from '../helpers/testDb.js';
 
 const ids = {};
 
@@ -29,9 +28,7 @@ const sentFor = (occId, filter = {}) => NotificationLog.find({ occurrenceId: occ
 const summary = (logs) => logs.map((l) => `${l.type}${l.level ? `:${l.level}` : ''}→${l.recipientAddress}`).sort();
 
 beforeAll(async () => {
-  await connectDb(process.env.MONGO_URI);
-  await mongoose.connection.db.dropDatabase();
-  await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes()));
+  await startTestDb();
   const [manager, sup, plant] = await User.create([
     { name: 'Gerente', email: 'gerente@zf.com', roles: ['MANAGER'] },
     { name: 'Supervisora', email: 'sup@zf.com', roles: ['ADMIN'], isQualitySupervisor: true, notificationPrefs: { email: true } },
@@ -48,8 +45,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await mongoose.connection.db.dropDatabase();
-  await mongoose.disconnect();
+  await stopTestDb();
 });
 
 describe('daily notifications job', () => {

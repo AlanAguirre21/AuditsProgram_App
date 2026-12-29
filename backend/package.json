@@ -6,7 +6,7 @@
   "type": "module",
   "main": "src/server.js",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.13"
   },
   "scripts": {
     "dev": "node --watch src/server.js",
@@ -16,11 +16,14 @@
     "job:year-close": "node src/worker.js --run year-close --year",
     "seed": "node scripts/seed.js",
     "create-admin": "node scripts/createAdmin.js",
+    "migrate:datahub": "node scripts/migrateToDataHub.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "seed:demo": "node scripts/seed.js --demo",
     "dev:demo": "node --watch src/server.js --demo",
-    "create-admin:demo": "node scripts/createAdmin.js --demo"
+    "create-admin:demo": "node scripts/createAdmin.js --demo",
+    "check:datahub": "node scripts/checkDataHub.js",
+    "test:coverage": "vitest run --coverage --coverage.include=src/**"
   },
   "license": "UNLICENSED",
   "dependencies": {
@@ -40,7 +43,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "mongodb-memory-server": "^11.4.0",
+    "@vitest/coverage-v8": "^5.1.1",
     "pino-pretty": "^13.2.0",
     "supertest": "^7.3.2",
     "vitest": "^5.1.1"

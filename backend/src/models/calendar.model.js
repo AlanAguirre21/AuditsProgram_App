@@ -1,14 +1,12 @@
-import mongoose from 'mongoose';
+import { defineModel, t } from '../data/model.js';
 
-const nonWorkingDaySchema = new mongoose.Schema(
-  {
-    date: { type: Date, required: true, unique: true },
-    description: { type: String, required: true, trim: true },
-    year: { type: Number, required: true },
+export const NonWorkingDay = defineModel('NonWorkingDay', {
+  hub: 'non_working_days',
+  timestamps: true,
+  unique: [{ fields: ['date'] }],
+  fields: {
+    date: t.day({ required: true }),
+    description: t.string({ required: true, trim: true }),
+    year: t.number({ required: true }),
   },
-  { timestamps: true, collection: 'nonWorkingDays' },
-);
-
-nonWorkingDaySchema.index({ year: 1 });
-
-export const NonWorkingDay = mongoose.model('NonWorkingDay', nonWorkingDaySchema);
+});

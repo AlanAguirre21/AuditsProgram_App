@@ -1,20 +1,17 @@
-import mongoose from 'mongoose';
+import { defineModel, t } from '../data/model.js';
 
-const importSchema = new mongoose.Schema(
-  {
-    fileName: { type: String, required: true },
-    uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    year: { type: Number, required: true },
-    status: { type: String, enum: ['PREVIEW', 'CONFIRMED', 'DISCARDED'], default: 'PREVIEW' },
+export const Import = defineModel('Import', {
+  timestamps: true,
+  /** Previews are deleted after 24 h. `expiresAt` is cleared once confirmed. */
+  ttl: { field: 'expiresAt', seconds: 0 },
+  fields: {
+    fileName: t.string({ required: true }),
+    uploadedBy: t.id('User', { required: true }),
+    year: t.number({ required: true }),
+    status: t.string({ enum: ['PREVIEW', 'CONFIRMED', 'DISCARDED'], default: 'PREVIEW' }),
     /** { definitions, changeHistory, fileCounts, detectedYear } — see imports.service. */
-    parsed: { type: mongoose.Schema.Types.Mixed, required: true },
-    confirmedAt: { type: Date },
-    /** TTL: previews are deleted after 24 h. Cleared once confirmed. */
-    expiresAt: { type: Date },
+    parsed: t.mixed({ required: true }),
+    confirmedAt: t.date(),
+    expiresAt: t.date(),
   },
-  { timestamps: true, collection: 'imports', minimize: false },
-);
-
-importSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-
-export const Import = mongoose.model('Import', importSchema);
+});

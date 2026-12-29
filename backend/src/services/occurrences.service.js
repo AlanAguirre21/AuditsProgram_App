@@ -1,5 +1,5 @@
-import mongoose from 'mongoose';
 import { withTransaction } from '../config/db.js';
+import { VersionError } from '../data/errors.js';
 import { ROLE } from '../constants/roles.js';
 import { DERIVED, OPEN_STATUSES, PROXIMA_WINDOW_DAYS, RESCHEDULE_STATUS, STATUS, TERMINAL_STATUSES } from '../constants/statuses.js';
 import { hasRole } from '../middleware/authorize.js';
@@ -163,7 +163,7 @@ async function saveIfStatus(occ, _expectedStatus, session) {
   try {
     await occ.save({ session });
   } catch (err) {
-    if (err instanceof mongoose.Error.VersionError) {
+    if (err instanceof VersionError) {
       throw AppError.invalidTransition('La auditoría cambió mientras se procesaba la solicitud. Recarga la página.');
     }
     throw err;
@@ -244,7 +244,7 @@ async function completeTx(id, body, actor) {
 async function validateTx(id, actor) {
   return withTransaction(async (session) => {
     const occ = await load(id, session);
-    if (occ.status !== STATUS.EN_VALIDACION) assertTransition(occ.status, STATUS.REALIZADA, 'validar');
+    if (occ.status !== STATUS.EN_VALIDACION) throw AppError.invalidTransition('Solo se puede validar una auditoría en validación');
 
     // BR-22: four-eyes principle.
     let selfValidated = false;

@@ -8,6 +8,7 @@
  *     subject, summary, link, card (Adaptive Card 1.4),
  *     email: { to[], cc[], subject, html, text } | null, appName }
  */
+import { DuplicateKeyError } from '../../data/errors.js';
 import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
 import { CHANNEL } from '../../constants/notifications.js';
@@ -80,7 +81,7 @@ export async function deliver({ occurrenceId = null, type, level = 0, channel, r
       payload,
     });
   } catch (err) {
-    if (err?.code === 11000) return 'DUPLICATE'; // already sent (or attempted) today
+    if (err instanceof DuplicateKeyError) return 'DUPLICATE'; // already sent (or attempted) today
     throw err;
   }
   return sendLogEntry(log);

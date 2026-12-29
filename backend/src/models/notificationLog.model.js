@@ -1,35 +1,31 @@
-import mongoose from 'mongoose';
 import { CHANNELS, NOTIFICATION_TYPES } from '../constants/notifications.js';
+import { defineModel, t } from '../data/model.js';
 
 export const MAX_ATTEMPTS = 3;
 
-const logSchema = new mongoose.Schema(
-  {
-    occurrenceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Occurrence', default: null },
-    type: { type: String, enum: NOTIFICATION_TYPES, required: true },
-    level: { type: Number, default: 0 },
-    channel: { type: String, enum: CHANNELS, required: true },
-    recipientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
-    recipientAddress: { type: String, required: true },
+/** Only on this server: it holds email addresses and complete messages. */
+export const NotificationLog = defineModel('NotificationLog', {
+  timestamps: true,
+  // Idempotency: the same notification can't be logged (and therefore sent) twice.
+  unique: [{ fields: ['occurrenceId', 'type', 'level', 'channel', 'recipientAddress', 'dateKey'] }],
+  fields: {
+    occurrenceId: t.id('Occurrence', { default: null }),
+    type: t.string({ enum: NOTIFICATION_TYPES, required: true }),
+    level: t.number({ default: 0 }),
+    channel: t.string({ enum: CHANNELS, required: true }),
+    recipientId: t.id('User', { default: null }),
+    recipientAddress: t.string({ required: true }),
     /** YYYY-MM-DD (Mexico City) for scheduled sends; event timestamp for event sends. */
-    dateKey: { type: String, required: true },
-    status: { type: String, enum: ['PENDING', 'SENT', 'FAILED'], default: 'PENDING' },
-    attempts: { type: Number, default: 0 },
-    error: { type: String },
-    sentAt: { type: Date },
-    dryRun: { type: Boolean, default: false },
+    dateKey: t.string({ required: true }),
+    status: t.string({ enum: ['PENDING', 'SENT', 'FAILED'], default: 'PENDING' }),
+    attempts: t.number({ default: 0 }),
+    error: t.string(),
+    sentAt: t.date(),
+    dryRun: t.boolean({ default: false }),
     /** Email copy requested in the same workflow call. */
-    emailCopy: { type: Boolean, default: false },
-    subject: { type: String },
+    emailCopy: t.boolean({ default: false }),
+    subject: t.string(),
     /** Exact workflow payload, kept for retries. */
-    payload: { type: mongoose.Schema.Types.Mixed, select: false },
+    payload: t.mixed({ select: false, lazy: true }),
   },
-  { timestamps: true, collection: 'notificationLog' },
-);
-
-// Idempotency: the same notification can't be logged (and therefore sent) twice.
-logSchema.index({ occurrenceId: 1, type: 1, level: 1, channel: 1, recipientAddress: 1, dateKey: 1 }, { unique: true });
-logSchema.index({ status: 1, attempts: 1 });
-logSchema.index({ createdAt: -1 });
-
-export const NotificationLog = mongoose.model('NotificationLog', logSchema);
+});

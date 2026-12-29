@@ -11,6 +11,7 @@ import Button from '../../components/ui/Button.jsx';
 import { Field, Input } from '../../components/ui/Input.jsx';
 import TwoFactorStep from '../../features/auth/TwoFactorStep.jsx';
 import { PATHS } from '../../routes/paths.js';
+import { safeNext } from '../../utils/safeNext.js';
 
 export default function LoginPage() {
   const { signIn } = useAuth();
@@ -22,7 +23,6 @@ export default function LoginPage() {
   const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(loginSchema) });
 
   const next = params.get('next');
-  const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '/';
 
   const onSubmit = async (values) => {
     setError('');
@@ -40,7 +40,7 @@ export default function LoginPage() {
         onBack={() => setChallenge(null)}
         onVerified={(token) => {
           signIn(token);
-          navigate(safeNext, { replace: true });
+          navigate(safeNext(next), { replace: true });
         }}
       />
     );

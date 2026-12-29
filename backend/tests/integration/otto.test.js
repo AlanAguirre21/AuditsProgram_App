@@ -1,15 +1,15 @@
 /**
  * OTTO's log of unanswered questions: anonymous, masked, rate-limited, admin-only review.
  */
-import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
-import { connectDb } from '../../src/config/db.js';
+import { sweepExpired } from '../../src/data/runtime.js';
 import { hashPassword } from '../../src/services/auth.service.js';
 import { maskPersonalData } from '../../src/services/otto.service.js';
 import { OttoQuestion } from '../../src/models/ottoQuestion.model.js';
 import { User } from '../../src/models/user.model.js';
+import { startTestDb, stopTestDb } from '../helpers/testDb.js';
 
 const codes = vi.hoisted(() => new Map());
 vi.mock('../../src/integrations/teams/twoFactorWorkflow.js', () => ({
@@ -32,9 +32,7 @@ async function login(email) {
 }
 
 beforeAll(async () => {
-  await connectDb(process.env.MONGO_URI);
-  await mongoose.connection.db.dropDatabase();
-  await Promise.all(Object.values(mongoose.models).map((m) => m.syncIndexes()));
+  await startTestDb();
   app = createApp();
   const hash = await hashPassword(PASSWORD);
   await User.create([
@@ -46,8 +44,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await mongoose.connection.db.dropDatabase();
-  await mongoose.disconnect();
+  await stopTestDb();
 });
 
 describe('maskPersonalData', () => {
@@ -117,9 +114,13 @@ describe('OTTO questions API', () => {
     expect((await request(app).post('/api/v1/otto/questions').set(auth('admin')).send({ text: 'x', result: 'no_match' })).status).toBe(204);
   });
 
-  it('expires questions after 180 days (TTL index)', async () => {
-    const indexes = await OttoQuestion.collection.indexes();
-    const ttl = indexes.find((i) => i.key.createdAt === 1 && i.expireAfterSeconds != null);
-    expect(ttl.expireAfterSeconds).toBe(180 * 24 * 3600);
+  it('expires questions after 180 days', async () => {
+    const DAY = 24 * 3600 * 1000;
+    const total = await OttoQuestion.countDocuments();
+    expect(total).toBeGreaterThan(0);
+    sweepExpired(Date.now() + 179 * DAY);
+    expect(await OttoQuestion.countDocuments()).toBe(total);
+    sweepExpired(Date.now() + 181 * DAY);
+    expect(await OttoQuestion.countDocuments()).toBe(0);
   });
 });

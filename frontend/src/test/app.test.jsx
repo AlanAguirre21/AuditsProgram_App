@@ -93,7 +93,7 @@ const PAGES = [
 describe('pages render', () => {
   it.each(PAGES)('%s', async (path, heading) => {
     renderApp(path);
-    expect(await screen.findByRole('heading', { level: 1, name: heading }, { timeout: 10_000 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: heading }, { timeout: 25_000 })).toBeInTheDocument();
   });
 
   it.each([

@@ -2,8 +2,8 @@
  * Year rollover (BR-60, BR-61): clones the active definitions of `fromYear` into `toYear`, with
  * one PROGRAMADA occurrence per month the source had (same day, moved to a working day).
  */
-import mongoose from 'mongoose';
 import { withTransaction } from '../config/db.js';
+import { newId } from '../data/ids.js';
 import { STATUS } from '../constants/statuses.js';
 import { AppError } from '../utils/AppError.js';
 import { lastDayOfMonth, lastWorkingDayOfMonth, monthOf, nextWorkingDay, parseDateKey, previousWorkingDay, toDateKey } from '../utils/dates.js';
@@ -72,7 +72,7 @@ export async function confirm({ fromYear, toYear, force = false }, actor) {
   if (p.existingInTarget > 0 && !force) {
     throw AppError.conflict(`El programa ${toYear} ya tiene ${p.existingInTarget} auditoría(s). Confirma de nuevo para crear solo las que faltan.`, { existing: p.existingInTarget });
   }
-  const rolloverId = new mongoose.Types.ObjectId();
+  const rolloverId = newId();
   const sourceById = new Map(p.defs.map((d) => [String(d._id), d]));
 
   const result = await withTransaction(async (session) => {

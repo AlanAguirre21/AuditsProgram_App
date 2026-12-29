@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { withTransaction } from '../config/db.js';
 import { ROLE } from '../constants/roles.js';
 import { STATUS } from '../constants/statuses.js';
 import { storage } from '../integrations/storage/index.js';
@@ -8,7 +9,7 @@ import { AppError } from '../utils/AppError.js';
 import * as changelog from './changelog.service.js';
 import { Occurrence } from '../models/occurrence.model.js';
 import { isOwner } from './occurrences.service.js';
-import { Evidence } from '../models/evidence.model.js';
+import { Evidence, EvidenceFile } from '../models/evidence.model.js';
 
 /** Latin-1 filenames from multer (busboy) → UTF-8. */
 const fixName = (name) => {
@@ -39,14 +40,14 @@ export async function upload(occurrenceId, files, user) {
   for (const file of files) {
     const key = await storage.save(file.buffer, { year: occ.year, occurrenceId: occ._id, ext: extOf(file.originalname) });
     try {
-      const doc = await Evidence.create({
-        occurrenceId: occ._id,
-        originalName: fixName(file.originalname),
-        storageKey: key,
-        mimeType: file.mimetype,
-        size: file.size,
-        sha256: crypto.createHash('sha256').update(file.buffer).digest('hex'),
-        uploadedBy: user._id,
+      const doc = await withTransaction(async (session) => {
+        const evidence = await Evidence.create(
+          { occurrenceId: occ._id, originalName: fixName(file.originalname), mimeType: file.mimetype, size: file.size, uploadedBy: user._id },
+          { session },
+        );
+        const sha256 = crypto.createHash('sha256').update(file.buffer).digest('hex');
+        await EvidenceFile.create({ _id: evidence._id, storageKey: key, sha256 }, { session });
+        return evidence;
       });
       created.push(doc);
     } catch (err) {
@@ -64,18 +65,16 @@ export async function upload(occurrenceId, files, user) {
     meta: { evidenceIds: created.map((d) => d._id) },
     user,
   });
-  return created.map((d) => {
-    const { storageKey, ...rest } = d.toObject();
-    return rest;
-  });
+  return created.map((d) => d.toObject());
 }
 
 /** Any authenticated user may download (spec 9.2); the file path is never exposed. */
 export async function getForDownload(id) {
-  const doc = await Evidence.findById(id).select('+storageKey').lean();
+  const doc = await Evidence.findById(id).lean();
   if (!doc || doc.deleted) throw AppError.notFound('Archivo no encontrado');
-  if (!(await storage.exists(doc.storageKey))) throw AppError.notFound('El archivo no está disponible en el almacenamiento');
-  return { doc, stream: storage.getStream(doc.storageKey) };
+  const file = await EvidenceFile.findById(id).lean();
+  if (!file || !(await storage.exists(file.storageKey))) throw AppError.notFound('El archivo no está disponible en el almacenamiento');
+  return { doc, stream: storage.getStream(file.storageKey) };
 }
 
 /** Soft delete by the uploader or an ADMIN, only while the occurrence is PROGRAMADA. The file is kept. */

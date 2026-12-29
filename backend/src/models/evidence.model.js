@@ -1,21 +1,25 @@
-import mongoose from 'mongoose';
+import { defineModel, t } from '../data/model.js';
 
-const evidenceSchema = new mongoose.Schema(
-  {
-    occurrenceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Occurrence', required: true },
-    originalName: { type: String, required: true },
-    storageKey: { type: String, required: true, select: false },
-    mimeType: { type: String, required: true },
-    size: { type: Number, required: true },
-    sha256: { type: String, required: true },
-    uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-    deleted: { type: Boolean, default: false },
-    deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-    deletedAt: { type: Date },
+/** What each evidence file is. Where it is stored is in EvidenceFile, only on this server. */
+export const Evidence = defineModel('Evidence', {
+  hub: 'evidence',
+  timestamps: true,
+  fields: {
+    occurrenceId: t.id('Occurrence', { required: true }),
+    originalName: t.string({ required: true }),
+    mimeType: t.string({ required: true }),
+    size: t.number({ required: true }),
+    uploadedBy: t.id('User', { required: true }),
+    deleted: t.boolean({ default: false }),
+    deletedBy: t.id('User'),
+    deletedAt: t.date(),
   },
-  { timestamps: true, collection: 'evidence' },
-);
+});
 
-evidenceSchema.index({ occurrenceId: 1 });
-
-export const Evidence = mongoose.model('Evidence', evidenceSchema);
+/** Same _id as its Evidence. */
+export const EvidenceFile = defineModel('EvidenceFile', {
+  fields: {
+    storageKey: t.string({ required: true }),
+    sha256: t.string({ required: true }),
+  },
+});

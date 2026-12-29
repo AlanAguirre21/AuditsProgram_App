@@ -5,8 +5,8 @@
 // (daily notifications, weekly digest, year close).
 //
 // Keep exactly ONE instance (spec 11.2): the scheduler runs inside this process, so more instances would
-// mean more schedulers. Jobs are protected by a MongoDB lock, but do not scale this app; if you ever need
-// more API copies, start them with SCHEDULER_ENABLED=false.
+// mean more schedulers, and the local database (SQLite) only accepts one process: a second copy of the API
+// refuses to start.
 //
 // Upgrading from the old two-process setup: run `pm2 delete audit-worker` once, then start this file.
 //

@@ -2,6 +2,7 @@
  * Minute-tick scheduler in America/Mexico_City. Each job runs once per business key; a job whose
  * time passed while the worker was down runs on the next tick after startup (spec 8.3).
  */
+import { isDataReady } from '../config/db.js';
 import { logger } from '../config/logger.js';
 import { APP_TZ, todayKey, yearOf } from '../utils/dates.js';
 import { getSettings } from '../services/settings.service.js';
@@ -24,7 +25,8 @@ export function nowInTz(now = new Date(), tz = APP_TZ) {
 let running = false;
 
 export async function tick(now = new Date()) {
-  if (running) return;
+  // Without the audits (Data-Hub down since startup) the jobs wait for the next tick.
+  if (running || !isDataReady()) return;
   running = true;
   try {
     const { date, time, weekday } = nowInTz(now);

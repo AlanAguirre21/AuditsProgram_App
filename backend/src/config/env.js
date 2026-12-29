@@ -1,3 +1,4 @@
+import path from 'node:path';
 import 'dotenv/config';
 import { z } from 'zod';
 
@@ -13,7 +14,11 @@ const schema = z.object({
   APP_BASE_URL: z.string().url().optional(),
   TZ_APP: z.string().default('America/Mexico_City'),
 
-  MONGO_URI: z.string().min(1, 'MONGO_URI is required'),
+  // Data-Hub collections of this app: http://<host>:4000/api/mongo/v1/<category>/<app>
+  DATAHUB_URL: z.string().url().optional().or(z.literal('')).default(''),
+  DATAHUB_REFRESH_SECONDS: z.coerce.number().positive().default(30),
+  // Local SQLite file (accounts, settings, notification log, queue). Empty = <LOCAL_STORAGE_PATH>/app.db
+  LOCAL_DB_PATH: z.string().trim().default(''),
 
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_EXPIRES_IN: z.string().default('8h'),
@@ -41,6 +46,8 @@ const schema = z.object({
   ADMIN_PASSWORD: z.string().optional().default(''),
 
   LOCAL_STORAGE_PATH: z.string().default('./storage'),
+  // Folder with the built web app. Empty = frontend/dist (the browser tests use their own build).
+  FRONTEND_DIST: z.string().trim().default(''),
   MAX_FILE_SIZE_MB: z.coerce.number().positive().default(20),
 
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
@@ -63,19 +70,20 @@ if (!parsed.success) {
 const e = parsed.data;
 
 /**
- * Demo mode (`--demo` on any entry point): same configuration, but a separate database
- * (`<name>_demo`) and evidence folder, so sample data never mixes with real data.
+ * Demo mode (`--demo` on any entry point): same configuration, but a separate folder for the
+ * database and the evidence, and no Data-Hub, so sample data never mixes with real data.
  */
 export const DEMO = process.argv.includes('--demo');
-export function demoUri(uri) {
-  const u = new URL(uri);
-  const db = u.pathname.replace(/^\//, '') || 'audits_program';
-  u.pathname = `/${db.endsWith('_demo') ? db : `${db}_demo`}`;
-  return u.toString();
-}
 if (DEMO) {
-  e.MONGO_URI = demoUri(e.MONGO_URI);
+  e.DATAHUB_URL = '';
+  e.LOCAL_DB_PATH = '';
   e.LOCAL_STORAGE_PATH = `${e.LOCAL_STORAGE_PATH.replace(/[\\/]+$/, '')}-demo`;
+}
+
+e.LOCAL_DB_PATH ||= path.join(e.LOCAL_STORAGE_PATH, 'app.db');
+if (!DEMO && e.NODE_ENV !== 'test' && !e.DATAHUB_URL) {
+  console.error('DATAHUB_URL is required (see .env.example). Only demo mode (--demo) works without the Data-Hub.');
+  process.exit(1);
 }
 
 const origins = e.CLIENT_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean);

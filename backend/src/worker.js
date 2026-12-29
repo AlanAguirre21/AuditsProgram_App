@@ -3,12 +3,13 @@
  * so there is no separate worker service: this script runs one job and exits.
  * It re-runs the job even if it already completed for that date/year.
  *
+ * Stop the API first: only one process can use the local database.
+ *
  *   node src/worker.js --run daily [--date YYYY-MM-DD]
  *   node src/worker.js --run digest [--date YYYY-MM-DD]
  *   node src/worker.js --run year-close --year 2025
  */
 import { parseArgs } from 'node:util';
-import './models/index.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { runWeeklyDigest } from './jobs/digest.job.js';
 import { runDailyNotifications } from './jobs/notifications.job.js';
